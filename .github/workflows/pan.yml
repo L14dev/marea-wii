@@ -17,18 +17,29 @@ jobs:
         run: |
           git clone -q --depth=1 --branch v1.6.2 https://github.com/bluekitchen/btstack.git bt
           git -C bt rev-parse HEAD
-          git clone -q --depth=1 --branch STABLE-2_2_1_RELEASE https://github.com/lwip-tcpip/lwip.git lw
-          git -C lw rev-parse HEAD
-      - name: Revisar interfaces Bluetooth de Wii
+          test "$(git -C bt rev-parse HEAD)" = 565100c1cae73dc1c5f9b239953dbdd14ae283d3
+          unzip -q pan.zip
+          python3 setup.py
+          cp bt/LICENSE SD/BTstack-license.txt
+          cp bt/3rd-party/lwip/core/COPYING SD/lwIP-license.txt
+      - name: Compilar PAN para Wii
         run: |
-          git clone -q --depth=1 https://github.com/devkitPro/libogc.git ogc
-          mkdir headers
-          find bt ogc -type f | grep -E '(physbusif|bte_usb|bt_usb|bnep_lwip|dhserver|lwipopts|/arch/cc.h|pan_lwip_http_server|/ogc/usb.h|hci_transport.h|btstack_run_loop_embedded|btstack_link_key_db_memory|/embedded/btstack_config|/btstack_memory.c|/lwip/.*mk|/btstack.mk)' | tee headers/files.txt | xargs cp --parents -t headers
-          find bt/src -name '*.c' > headers/sources.txt
-          grep -rnl '0x57e\|0x057e' ogc | head -40
-          grep -ril '/dev/usb/oh1' ogc | xargs -r cp --parents -t headers
-          git -C bt rev-parse HEAD > headers/rev
+          docker run --rm -v "$PWD:/src" -w /src devkitpro/devkitppc:latest bash build.sh
+      - name: Validar DOL y mando integrado
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          from struct import unpack_from
+          d=Path('SD/apps/marea-pan/boot.dol').read_bytes()
+          h=unpack_from('>64I',d)
+          assert all(h[i]>=256 and h[i]+h[36+i]<=len(d) for i in range(18) if h[36+i])
+          assert any(h[18+i]<=h[56]<h[18+i]+h[36+i] for i in range(7))
+          assert Path('index.html').read_bytes() in d and b'Marea PAN' in d
+          print('PAN DOL OK',len(d),hex(h[56]))
+          PY
+          sha256sum SD/apps/marea-pan/boot.dol
       - uses: actions/upload-artifact@v6
         with:
-          name: Pan-interfaces
-          path: headers/
+          name: Marea-PAN-SD
+          path: SD/
+          if-no-files-found: error
