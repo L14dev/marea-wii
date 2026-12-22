@@ -21,6 +21,80 @@ jobs:
           unzip -q pan.zip
           sed -i 's/{btstack_memory,/{ad_parser,btstack_memory,/' build.sh
           python3 setup.py
+          python3 - <<'FIX'
+          from pathlib import Path
+          f=Path('wii.c')
+          s=f.read_text()
+          def replace(a,b):
+           global s
+           assert a in s,a
+           s=s.replace(a,b)
+          s=s[:s.index('static u8 evt')] + '''static u8 *evt,*acl,*tx;
+          static volatile int wr;
+          static int busy,txcount,completed,lastop,lastEvt,ready;
+          static u32 sentat,opened;
+          static const char *phase="Arranque";
+          extern void notify_sent(void);
+          static s32 written(s32 n,void *arg){wr=n<0?n:1;return 0;}
+          static int can_send(uint8_t kind){return !busy;}
+          static int reserve_buffers(void){
+           u32 hi=(u32)SYS_GetArena2Hi(),lo=(u32)SYS_GetArena2Lo();
+           if(hi<=lo || hi-lo<8224)return -1;
+           u32 base=(hi-8192)&~31u;
+           SYS_SetArena2Hi((void*)base);
+           evt=(u8*)base;acl=evt+1024;tx=acl+3072;
+           memset(evt,0,8192);return 0;
+          }
+          ''' +s[s.index('static volatile int er'):]
+          replace('0x81,288','0x81,640');replace('0x82,2080','0x82,1760')
+          replace('int r=USB_Initialize();','phase="USB init";int r=USB_Initialize();')
+          replace('if(r>=0)r=USB_OpenDevice','if(r>=0)phase="Abrir OH1";if(r>=0)r=USB_OpenDevice')
+          replace('read_next(1);read_next(0);','''phase="Reservar MEM2";
+           if(!evt && reserve_buffers()<0){fault=-700;return -1;}
+           er=ar=wr=busy=0;opened=hal_time_ms();
+           phase="Lectura de eventos";read_next(1);
+           if(!fault){phase="Lectura ACL";read_next(0);}
+           if(!fault)phase="Esperando comando";''')
+          replace('if(fd<0||n<=0||n>sizeof tx)return -1;', 'if(busy||fd<0||n<=0||n>2048){fault=-701;return -1;}')
+          replace('int rc=kind==1?USB_WriteCtrlMsg(fd,0x20,0,0,0,n,tx):USB_WriteBlkMsg(fd,2,n,tx);','''if(kind==1&&n>=2)lastop=tx[0]|(tx[1]<<8);
+           busy=1;wr=0;sentat=hal_time_ms();txcount++;phase="Envio USB";
+           int rc=kind==1?USB_WriteCtrlMsgAsync(fd,0x20,0,0,0,n,tx,written,NULL):USB_WriteBlkMsgAsync(fd,2,n,tx,written,NULL);''')
+          replace('.register_packet_handler=reg,','.register_packet_handler=reg,.can_send_packet_now=can_send,')
+          replace(' if(er){',''' if(wr){
+            int result=wr;wr=0;busy=0;
+            if(result<0){fault=result;return;}
+            completed++;phase="Esperando evento HCI";notify_sent();
+           }
+           if(busy && hal_time_ms()-sentat>4500){fault=-702;return;}
+           if(er){''')
+          replace('if(n<2||n>288||n!=evt[33]+2){fault=n;return;}','''if(n<2||n>640||n<evt[33]+2){phase="Evento invalido";fault=n;return;}
+            n=evt[33]+2;lastEvt=evt[32];phase="Evento recibido";
+            if(lastEvt==14&&n>=7&&evt[35]==0x1a&&evt[36]==0x0c)ready=evt[38]==0;''')
+          replace('n>2080','n>1760')
+          replace('MAREA PAN   /   Bluetooth experimental','MAREA PAN 0.3   /   Bluetooth experimental')
+          replace('  if(fault)printf(',r'''  printf("  TX %d  OK %d  CMD %04X  EVT %02X  SCAN %d    \\n",txcount,completed,lastop,lastEvt,ready);
+            printf("  %-25s  USB %d   %us      \\n",phase,fd,(unsigned)(now-opened)/1000);
+            if(!stage && !fault && now-opened>8000)printf("  %s                                     \\n",rx?"HCI incompleto":txcount?"Sin eventos del adaptador":"Sin comandos de inicio");
+            else printf("                                                \\n");
+            if(fault)printf(''')
+          replace('else draw_game();','else if(stage)draw_game();')
+          s=s.replace(chr(92)*2+'n',chr(92)+'n')
+          f.write_text(s)
+          f=Path('pan.c')
+          s=f.read_text().replace('[9;2H','[12;2H')
+          f.write_text(s)
+          f=Path('wii.c')
+          s=f.read_text().replace('#include "hci_transport.h"','#include "hci_transport.h"\n#include "btstack_defines.h"')
+          s+='''
+          void notify_sent(void){
+           uint8_t packet[2]={HCI_EVENT_TRANSPORT_PACKET_SENT,0};
+           deliver(4,packet,2);
+          }
+          '''
+          f.write_text(s)
+          f=Path('SD/apps/marea-pan/meta.xml')
+          f.write_text(f.read_text().replace('0.2','0.3').replace('PAN (prueba)','PAN 0.3 (prueba)'))
+          FIX
           cp bt/LICENSE SD/BTstack-license.txt
           cp bt/3rd-party/lwip/core/COPYING SD/lwIP-license.txt
       - name: Compilar PAN para Wii
@@ -41,6 +115,6 @@ jobs:
           sha256sum SD/apps/marea-pan/boot.dol
       - uses: actions/upload-artifact@v6
         with:
-          name: Marea-PAN-SD
+          name: Marea-PAN-03
           path: SD/
           if-no-files-found: error
