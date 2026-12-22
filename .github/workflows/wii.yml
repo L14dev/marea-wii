@@ -1,0 +1,30 @@
+name: Compilar Marea Wii
+on: [push, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  compilar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Preparar fuentes
+        run: unzip -q Marea-Homebrew.zip -d fuente
+      - name: Generar boot.dol con devkitPPC
+        run: |
+          docker run --rm -v "$PWD/fuente:/src" -w /src devkitpro/devkitppc:latest make
+      - name: Verificar y empaquetar
+        run: |
+          cd fuente
+          test -s apps/marea/boot.dol
+          test -s apps/marea/meta.xml
+          sha256sum apps/marea/boot.dol
+          mkdir ../SD
+          cp -r apps ../SD/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Marea-Wii-SD
+          path: SD/
+          if-no-files-found: error
