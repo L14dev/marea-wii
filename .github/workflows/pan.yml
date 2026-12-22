@@ -1,0 +1,34 @@
+name: Marea PAN
+on:
+  push:
+    paths: ['.github/workflows/pan.yml', 'pan.zip']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  bluetooth:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Obtener BTstack y lwIP
+        run: |
+          git clone -q --depth=1 --branch v1.6.2 https://github.com/bluekitchen/btstack.git bt
+          git -C bt rev-parse HEAD
+          git clone -q --depth=1 --branch STABLE-2_2_1_RELEASE https://github.com/lwip-tcpip/lwip.git lw
+          git -C lw rev-parse HEAD
+      - name: Revisar interfaces Bluetooth de Wii
+        run: |
+          git clone -q --depth=1 https://github.com/devkitPro/libogc.git ogc
+          mkdir headers
+          find bt ogc -type f | grep -E '(physbusif|bte_usb|bt_usb|bnep_lwip|dhserver|lwipopts|/arch/cc.h|pan_lwip_http_server|/ogc/usb.h|hci_transport.h|btstack_run_loop_embedded|btstack_link_key_db_memory|/embedded/btstack_config|/btstack_memory.c|/lwip/.*mk|/btstack.mk)' | tee headers/files.txt | xargs cp --parents -t headers
+          find bt/src -name '*.c' > headers/sources.txt
+          grep -rnl '0x57e\|0x057e' ogc | head -40
+          grep -ril '/dev/usb/oh1' ogc | xargs -r cp --parents -t headers
+          git -C bt rev-parse HEAD > headers/rev
+      - uses: actions/upload-artifact@v6
+        with:
+          name: Pan-interfaces
+          path: headers/
