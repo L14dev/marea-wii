@@ -94,7 +94,102 @@ jobs:
           f.write_text(s)
           f=Path('SD/apps/marea-pan/meta.xml')
           f.write_text(f.read_text().replace('0.2','0.3').replace('PAN (prueba)','PAN 0.3 (prueba)'))
+          f=Path('lwipopts.h')
+          s=f.read_text().replace('#define LWIP_DHCP 0','''#define LWIP_DHCP 0
+          #define LWIP_IP_ACCEPT_UDP_PORT(port) ((port) == PP_HTONS(67))
+          #define TCP_MSS 536
+          #define TCP_SND_BUF (4*TCP_MSS)
+          #define TCP_WND (6*TCP_MSS)
+          #define PBUF_POOL_BUFSIZE 1664
+          #define PBUF_POOL_SIZE 20
+          #define LWIP_HTTPD_MAX_REQ_LENGTH 2048
+          #define LWIP_HTTPD_REQ_QUEUELEN 8''')
+          f.write_text(s)
+          f=Path('bt/3rd-party/lwip/dhcp-server/dhserver.c')
+          s=f.read_text()
+          s=s[:s.index('static uint8_t *find_dhcp_option')] + '''static uint8_t *find_dhcp_option(uint8_t *attrs,int size,uint8_t attr){
+           int i=0;
+           while(i<size){
+            if(attrs[i]==255)return NULL;
+            if(attrs[i]==0){i++;continue;}
+            if(i+1>=size||i+2+attrs[i+1]>size)return NULL;
+            if(attrs[i]==attr)return attrs+i;
+            i+=2+attrs[i+1];
+           }
+           return NULL;
+          }
+          extern int discover,offers,requests,acks,dherr;
+          ''' +s[s.index('static int fill_options'):]
+          s=s[:s.index('unsigned int n = p->len;')] + '''unsigned int n=p->tot_len;
+           if(n>sizeof(dhcp_data))n=sizeof(dhcp_data);
+           memset(&dhcp_data,0,sizeof dhcp_data);
+           if(n<243||pbuf_copy_partial(p,&dhcp_data,n,0)!=n||dhcp_data.dp_op!=1||memcmp(dhcp_data.dp_magic,magic_cookie,4)) {pbuf_free(p);return;}
+           uint8_t *type=find_dhcp_option(dhcp_data.dp_options,n-240,53);
+           if(!type||type[1]!=1){pbuf_free(p);return;}
+           int msg=type[2];
+           switch(msg)
+           ''' +s[s.index('{',s.index('switch (dhcp_data.dp_options[2])')):]
+          s=s.replace('case DHCP_DISCOVER:', 'case DHCP_DISCOVER: discover++;').replace('case DHCP_REQUEST:', 'case DHCP_REQUEST: requests++;')
+          a=s.index('if (ptr == NULL) break;',s.index('case DHCP_REQUEST:'))
+          b=s.index('/* 2. does hw-address',a)
+          s=s[:a]+'''if(ptr==NULL){ptr=dhcp_data.dp_ciaddr;if(!get_addr32(ptr))break;}
+           else {if(ptr[1]!=4)break;ptr+=2;}
+           '''+s[b:]
+          s=s.replace('udp_sendto_if(upcb, pp, IP_ADDR_BROADCAST, port, nif);','dherr=udp_sendto_if(upcb, pp, IP_ADDR_BROADCAST, port, nif);').replace('udp_sendto(upcb, pp, IP_ADDR_BROADCAST, port);','dherr=udp_sendto(upcb, pp, IP_ADDR_BROADCAST, port);')
+          s=s.replace('pbuf_free(pp);','if(!dherr){if(msg==1)offers++;else acks++;} pbuf_free(pp);')
+          s=s.replace('get_addr32(config->addr),\n\t\t\t\tget_addr32(config->addr),','get_addr32(config->addr),\n                0,')
+          s=s.replace('sizeof(dhcp_data), PBUF_POOL','sizeof(dhcp_data), PBUF_RAM')
+          f.write_text(s)
+          f=Path('bt/platform/lwip/bnep_lwip.c')
+          s=f.read_text().replace('netif->mtu = 1600;', 'netif->mtu = 1500;')
+          s=s.replace('/* We allocate a pbuf chain', '''extern int frames,arp,ip4,tcp80,udp67,ipv6;
+              frames++;
+              if(size>=14){
+               int proto=packet[12]*256+packet[13];
+               if(proto==0x806)arp++;
+               if(proto==0x86dd)ipv6++;
+               if(proto==0x800&&size>=34){
+                ip4++;
+                int i=14+4*(packet[14]&15);
+                if(i>=34&&i+4<=size){
+                 int port=packet[i+2]*256+packet[i+3];
+                 if(packet[23]==6&&port==80)tcp80++;
+                 if(packet[23]==17&&port==67)udp67++;
+                }
+               }
+              }
+              /* We allocate a pbuf chain''')
+          f.write_text(s)
+          f=Path('pan.c')
+          s=f.read_text().replace('int stage;', 'int stage,frames,arp,ip4,tcp80,udp67,ipv6,discover,offers,requests,acks,dherr,webhits;')
+          s=s.replace(' if(strcmp(url,route)==0)',r''' webhits++;
+           if(!strcmp(url,"/")||!strcmp(url,"/index.html")||!strcmp(url,"/index.htm")||!strcmp(url,"/ok")){
+            serve(f,"HTTP/1.0 200 OK\r\nContent-Type: text/html; charset=utf-8\r\nConnection: close\r\nCache-Control: no-store\r\n\r\n<!doctype html><meta name=viewport content='width=device-width, initial-scale=1'><title>Marea PAN</title><h2>Conexion PAN correcta</h2><form onsubmit='location.href=String.fromCharCode(47)+this.elements[0].value;return false'><p>Introduce los 6 numeros del final de la URL de la tele.</p><input inputmode=numeric pattern='[0-9]{6}' maxlength=6 required> <button>Abrir mando</button></form>");return 1;
+           }
+           if(strcmp(url,route)==0)''')
+          s=s.replace(' printf("\\x1b[12;2HEstrellas:',r''' printf("\x1b[11;2HNET %d  ARP %d  IPv4 %d  IPv6 %d        \n",frames,arp,ip4,ipv6);
+           printf("  DHCP %d  D %d  O %d  R %d  ACK %d  ERR %d       \n",udp67,discover,offers,requests,acks,dherr);
+           printf("  TCP80 %d  HTTP %d   Prueba: http://192.168.7.1/ok     \n",tcp80,webhits);
+           printf("\x1b[14;2HEstrellas:''')
+          s=s.replace('printf("\\n\\n");','printf("\\n");')
+          assert 'TCP80' in s and 'Conexion PAN correcta' in s
+          f.write_text(s)
+          for name in ['wii.c','SD/apps/marea-pan/meta.xml']:
+           f=Path(name);f.write_text(f.read_text().replace('0.3','0.4'))
+          d=Path('bt/3rd-party/lwip/dhcp-server/dhserver.c').read_text()
+          assert 'if(!dherr)' in d and 'dherr=udp_sendto_if' in d
+          Path('checkopts.c').write_text('#include <stdint.h>\n#include <assert.h>\n#include <stddef.h>\n'+d[d.index('static uint8_t *find_dhcp_option'):d.index('extern int discover')]+'''
+          int main(void){
+           uint8_t a[]={53,1,1,255},b[]={0,12,2,65,66,53,1,3,50,4,192,168,7,2,255},c[]={12,90,1};
+           assert(find_dhcp_option(a,sizeof a,53)==a);
+           assert(find_dhcp_option(b,sizeof b,53)==b+5);
+           assert(find_dhcp_option(b,sizeof b,50)==b+8);
+           assert(!find_dhcp_option(c,sizeof c,53));
+           assert(!find_dhcp_option(b,sizeof b,54));
+           return 0;
+          }''')
           FIX
+          gcc checkopts.c -o checkopts && ./checkopts
           cp bt/LICENSE SD/BTstack-license.txt
           cp bt/3rd-party/lwip/core/COPYING SD/lwIP-license.txt
       - name: Compilar PAN para Wii
@@ -110,11 +205,12 @@ jobs:
           assert all(h[i]>=256 and h[i]+h[36+i]<=len(d) for i in range(18) if h[36+i])
           assert any(h[18+i]<=h[56]<h[18+i]+h[36+i] for i in range(7))
           assert Path('index.html').read_bytes() in d and b'Marea PAN' in d
+          assert b'Conexion PAN correcta' in d and b'TCP80' in d and b'MAREA PAN 0.4' in d
           print('PAN DOL OK',len(d),hex(h[56]))
           PY
           sha256sum SD/apps/marea-pan/boot.dol
       - uses: actions/upload-artifact@v6
         with:
-          name: Marea-PAN-03
+          name: Marea-PAN-04
           path: SD/
           if-no-files-found: error
