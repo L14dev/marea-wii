@@ -19,6 +19,7 @@ jobs:
           git -C bt rev-parse HEAD
           test "$(git -C bt rev-parse HEAD)" = 565100c1cae73dc1c5f9b239953dbdd14ae283d3
           unzip -q pan.zip
+          sed -i 's/{btstack_memory,/{ad_parser,btstack_memory,/' build.sh
           python3 setup.py
           cp bt/LICENSE SD/BTstack-license.txt
           cp bt/3rd-party/lwip/core/COPYING SD/lwIP-license.txt
