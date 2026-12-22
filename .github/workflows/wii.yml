@@ -11,7 +11,10 @@ jobs:
         with:
           persist-credentials: false
       - name: Preparar fuentes
-        run: unzip -q Marea-Homebrew.zip -d fuente
+        run: |
+          unzip -q Marea-Homebrew.zip -d fuente
+          sed -i 's/leave(void)/leave(u32 event, void *ctx)/;s/last,step;/last;/' fuente/main.c
+          touch fuente/Makefile fuente/index.html fuente/main.c
       - name: Generar boot.dol con devkitPPC
         run: |
           docker run --rm -v "$PWD/fuente:/src" -w /src devkitpro/devkitppc:latest make
@@ -20,6 +23,16 @@ jobs:
           cd fuente
           test -s apps/marea/boot.dol
           test -s apps/marea/meta.xml
+          python3 - <<'PY'
+          import struct, pathlib
+          data = pathlib.Path('apps/marea/boot.dol').read_bytes()
+          h = struct.unpack_from('>64I', data)
+          sections = [(h[i],h[18+i],h[36+i]) for i in range(18) if h[36+i]]
+          assert all(o >= 256 and o+n <= len(data) for o,a,n in sections)
+          assert any(h[18+i] <= h[56] < h[18+i]+h[36+i] for i in range(7))
+          assert b'<!doctype html>' in data
+          print('DOL OK',len(data),hex(h[56]))
+          PY
           sha256sum apps/marea/boot.dol
           mkdir ../SD
           cp -r apps ../SD/
