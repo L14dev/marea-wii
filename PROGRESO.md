@@ -5,6 +5,8 @@ Desarrollo detenido por petición del propietario. No publicar ni continuar hast
 
 ## Continuación del 23 de diciembre
 
+- El propietario confirma 0.5 en Wii real con menor latencia. Nueva rama experimental/0.6-coremotion, conservando receptor 0.5. Añadida receta XcodeGen y compilación macOS sin firma para comprobar el prototipo. Aún sin resultado ni instalación iOS; no es versión 0.6 funcional.
+
 - Publicada con autorización la pre-release pública pan-0.5-dev, apuntando al commit compilado 6a918e5, con ZIP y boot.dol. Sin modificar 0.4.
 - Descargados ambos adjuntos desde Releases: SHA256 idénticos a los artefactos de Actions.
 - Automatización de pre-releases añadida al workflow: solamente tras validar y compilar correctamente develop/pan-0.5; etiquetas únicas con run ID e intento; latest=false. Notas españolas en RELEASE-DEV.md.
