@@ -82,3 +82,13 @@ Desarrollo detenido por petición del propietario. No publicar ni continuar hast
 7. Investigar con fuentes primarias HID Wiimote, IOS/cIOS, Broadway/Starlet y módulo Bluetooth; evaluar proyectos existentes y persistencia al salir de Homebrew. Documentar límites sin afirmar compatibilidad global.
 8. Después de estabilizar PAN, estudiar forwarder propio, identificador, icono/banner y construcción WAD. No modificar IOS, System Menu, boot2 ni instalar un canal sin autorización expresa.
 9. Preparar release solamente con binarios validados y notas honestas; solicitar autorización antes de publicarla.
+
+## Reanudación 0.6 — 23 de diciembre de 2026
+
+- Reanudado por petición expresa del propietario. Rama experimental/0.6-coremotion.
+- Verificado con gh run view: Actions 51292965914 terminó con success, incluidos xcodebuild para iphoneos y subida de Marea.app sin firma. No equivale a instalación ni prueba de hardware.
+- Añadidos botones completos y stick Nunchuk táctil al prototipo iOS. Actitud relativa en vertical y recentrado conservados; agitar físico y orientación horizontal siguen pendientes.
+- Extraído ControllerProtocol para validar destino y conservar hasta 32 transiciones de botones. Una petición en vuelo; errores y desbordamiento desconectan, sin reproducir eventos viejos al reconectar.
+- Al desconectar/interrumpir, cancelar emisor y esperar su fin antes del intento de paquete neutro. No hay garantía de entrega al suspender iOS o perder PAN; se muestra liberación sin confirmar.
+- Añadido Info.plist generado con permisos y ATS explícito, documentación de firma y prueba de protocolo macOS en el workflow aislado.
+- Esta revisión aún pendiente de compilación y pruebas CI. Sin firma, instalación, release ni cambios al receptor 0.5.

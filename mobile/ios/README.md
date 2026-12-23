@@ -1,9 +1,13 @@
-# Compañero iOS experimental
+﻿# Compañero iOS experimental 0.6
 
-Fuente SwiftUI para iOS 17 o posterior. No compilado: este equipo Windows no dispone de Xcode ni SDK de iOS. No hay IPA validado.
+La compilación inicial del 23 de diciembre de 2026 terminó correctamente en Actions (51292965914). La app sin firma no se puede instalar directamente en un iPhone. Esta revisión añade controles y necesita su propia comprobación de compilación.
 
-Crear un target App en Xcode e incluir MareaApp.swift. Añadir a Info.plist NSMotionUsageDescription (movimiento para apuntar), NSLocalNetworkUsageDescription (conectar con la Wii por Bluetooth PAN), y NSAppTransportSecurity con NSAllowsLocalNetworking=true. El acceso HTTP a una IP numérica puede requerir además NSAllowsArbitraryLoads=true según la versión de iOS; verificar en dispositivo y limitar siempre el destino a 192.168.7.1 como hace el código. Se necesita firma de desarrollo para instalar.
+En macOS con Xcode y XcodeGen, ejecutar `xcodegen generate` desde esta carpeta y abrir Marea.xcodeproj. Elegir el equipo de desarrollo y un identificador de paquete disponible para firmar e instalar en el iPhone. No se incluyen certificados ni perfiles. El workflow ios06.yml compila para dispositivo sin firma y ejecuta las pruebas independientes del protocolo.
 
-Conectar primero el PAN que funciona con 0.4. Introducir la URL de seis cifras que muestra la consola. Pulsar Conectar sensores y Recentrar sujetando el móvil hacia la TV. Usa actitud fusionada de CoreMotion a una frecuencia solicitada de 60 Hz; no es seguimiento óptico absoluto y puede derivar. Ejes, orientación horizontal, pulsaciones muy breves y comportamiento de red necesitan pruebas reales. A y B son controles de prueba; el mando táctil completo sigue en la web.
+Info.plist se genera desde project.yml con las descripciones de movimiento y red local, y las excepciones ATS para el receptor HTTP. NSAllowsArbitraryLoads permite HTTP a la IP numérica; el código restringe el destino a 192.168.7.1, puerto 80, sin credenciales, consulta ni fragmento. Confirmar el comportamiento de red local y ATS en el iPhone.
 
-No se afirma que esta fuente resuelva por sí sola las restricciones ATS o que la sesión PAN del iPhone permita el tráfico: falta comprobarlo con firma, permisos y hardware.
+Conectar el PAN, abrir Marea en Homebrew e introducir la URL de seis cifras mostrada por la consola. Pulsar Conectar sensores, sujetar el teléfono en vertical hacia la TV y Recentrar. Incluye cruceta, A/B, menos/HOME/más, 1/2, C/Z, botón Agitar y stick táctil Nunchuk. Agitar es un botón; no se ha implementado detección física de sacudidas. CoreMotion solicita 60 muestras/s, usa actitud relativa y puede derivar. No se garantiza esa frecuencia en la red ni el mapeo correcto de ejes sin pruebas reales.
+
+El emisor conserva hasta 32 transiciones de botones en orden, con una petición en vuelo y movimiento actualizado al enviar. Un error HTTP, de sensores, de red o un desbordamiento detiene el mando y exige reconexión manual. Desconectar o abandonar la app cancela el envío y después intenta un paquete neutro. iOS puede suspender la app o la red puede fallar: la liberación es un intento, no una garantía. La interfaz indica si no se confirma. No reproduce pulsaciones pendientes tras una reconexión.
+
+Pruebas en hardware pendientes: permisos, instalación firmada, PAN sin Internet, orientación y recentrado, combinaciones de botones, taps rápidos con RTT alto, stick, interrupciones de la app y reconexión. El test de protocolo comprueba URL, orden de pulsaciones, límites de coordenadas, desbordamiento y estado neutro; no prueba URLSession, gestos ni sensores. No se modifica el receptor Wii 0.5 ni se instala nada en la consola.

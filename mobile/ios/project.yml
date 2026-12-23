@@ -6,11 +6,16 @@ targets:
   Marea:
     type: application
     platform: iOS
-    sources: [MareaApp.swift]
+    sources: [MareaApp.swift, ControllerProtocol.swift]
+    info:
+      path: Info.plist
+      properties:
+        NSMotionUsageDescription: Movimiento para apuntar en Wii
+        NSLocalNetworkUsageDescription: Conectar con Wii por PAN
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true
+          NSAllowsArbitraryLoads: true
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: dev.l14.marea.controller
         SWIFT_VERSION: "5.0"
-        GENERATE_INFOPLIST_FILE: YES
-        INFOPLIST_KEY_NSMotionUsageDescription: Movimiento para apuntar en Wii
-        INFOPLIST_KEY_NSLocalNetworkUsageDescription: Conectar con Wii por PAN
