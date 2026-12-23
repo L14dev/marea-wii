@@ -5,7 +5,7 @@ on:
     paths: ['pan/**', 'tools/**', '.github/workflows/pan05.yml']
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -27,3 +27,11 @@ jobs:
             dist/*.zip
             pan/SD/apps/marea-pan/boot.dol
           if-no-files-found: error
+      - name: Publicar pre-release validada
+        if: success() && github.ref == 'refs/heads/develop/pan-0.5'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          tag="pan-0.5-dev-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          gh release create "$tag" dist/Marea-PAN-0.5-dev-SD.zip pan/SD/apps/marea-pan/boot.dol --target "$GITHUB_SHA" --title "Marea PAN 0.5-dev build ${GITHUB_RUN_ID}.${GITHUB_RUN_ATTEMPT}" --prerelease --latest=false --notes-file RELEASE-DEV.md

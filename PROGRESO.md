@@ -5,6 +5,15 @@ Desarrollo detenido por petición del propietario. No publicar ni continuar hast
 
 ## Continuación del 23 de diciembre
 
+- Publicada con autorización la pre-release pública pan-0.5-dev, apuntando al commit compilado 6a918e5, con ZIP y boot.dol. Sin modificar 0.4.
+- Descargados ambos adjuntos desde Releases: SHA256 idénticos a los artefactos de Actions.
+- Automatización de pre-releases añadida al workflow: solamente tras validar y compilar correctamente develop/pan-0.5; etiquetas únicas con run ID e intento; latest=false. Notas españolas en RELEASE-DEV.md.
+
+- GitHub autenticado. Commit 6a918e5 subido exclusivamente a develop/pan-0.5.
+- Actions 51287786367 finalizado con success: preparación, compilación PowerPC y validación DOL/ZIP correctas.
+- Artefactos descargados en dist/actions-51287786367/: ZIP en dist/Marea-PAN-0.5-dev-SD.zip (233094 bytes), ejecutable en pan/SD/apps/marea-pan/boot.dol (455968 bytes).
+- Compilado no significa probado: sin verificación en emulador, iPhone o Wii real. Movimiento Safari HTTP no resuelto; app iOS sigue siendo prototipo sin compilar. WAD detenido hasta pruebas reales.
+
 - Autorizada por el propietario la subida de la rama y ejecución de Actions, no una release. Revisada receta estable: usa devkitpro/devkitppc:latest en runner Ubuntu, igual que pan05.yml.
 - Workflow 0.5 restringido a develop/pan-0.5, incluye cambios de tools, límite de 15 minutos y artefacto boot.dol además del ZIP. Workflows estables intactos.
 - GitHub CLI disponible pero sin sesión autenticada, confirmado también fuera del sandbox. Iniciado gh auth login mediante código de dispositivo; requiere aprobación del propietario en el navegador. No hay todavía subida ni ejecución remota ni binario nuevo.
