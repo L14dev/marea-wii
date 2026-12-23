@@ -10,6 +10,8 @@ targets:
     info:
       path: Info.plist
       properties:
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         NSMotionUsageDescription: Movimiento para apuntar en Wii
         NSLocalNetworkUsageDescription: Conectar con Wii por PAN
         NSAppTransportSecurity:
@@ -19,3 +21,4 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: dev.l14.marea.controller
         SWIFT_VERSION: "5.0"
+        TARGETED_DEVICE_FAMILY: "1"
