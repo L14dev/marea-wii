@@ -92,3 +92,5 @@ Desarrollo detenido por petición del propietario. No publicar ni continuar hast
 - Al desconectar/interrumpir, cancelar emisor y esperar su fin antes del intento de paquete neutro. No hay garantía de entrega al suspender iOS o perder PAN; se muestra liberación sin confirmar.
 - Añadido Info.plist generado con permisos y ATS explícito, documentación de firma y prueba de protocolo macOS en el workflow aislado.
 - Esta revisión aún pendiente de compilación y pruebas CI. Sin firma, instalación, release ni cambios al receptor 0.5.
+
+- Commit 277b398: empaquetado tar.gz del bundle iOS sin firma, orientación vertical y pantalla de lanzamiento.
