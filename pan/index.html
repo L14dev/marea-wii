@@ -57,7 +57,7 @@ header,footer{grid-column:span 2}nav{grid-column:1;grid-row:2}section{grid-colum
 <p><label>Sensibilidad <input id="sensitivity" type="range" min="0.25" max="3" step="0.05"></label></p><p id="notice"></p><button class="chosen" id="close">Volver al mando</button></dialog>
 <script>
 const $=id=>document.getElementById(id), clamp=v=>Math.min(1,Math.max(0,v)),held=new Map(),keys=[...document.querySelectorAll('[data-k]')];
-const remote=location.protocol==='http:'&&/^\/[0-9]{6}\/?$/.test(location.pathname);
+const remote=(location.protocol==='http:'||location.protocol==='https:')&&/^\/[0-9]{6}\/?$/.test(location.pathname);
 const names=['↑','↓','←','→','A','B','−','HOME','+','1','2','C','Z','Agitar'];
 let x=.5,y=.5,gx=.75,gy=.25,s=0,m=0,dx=0,dy=0,enabled=false,base=null,latest=null,muted=false,vibe=!!navigator.vibrate,ctx,lastShake=0,busy=false,last=0,queue=[],rtt=0,acks=0,rate=0,rateAt=performance.now(),pending=false,paused=false;
 let sensitivity=1;try{sensitivity=Number(localStorage.getItem('marea.sensitivity'))||1}catch{}
@@ -117,12 +117,12 @@ function stop(){enabled=false;base=latest=null;$('motion').classList.remove('cho
 $('motion').onclick=async()=>{
  if(enabled)return stop();
  try{
- if(!window.isSecureContext||!window.DeviceOrientationEvent)throw Error();
+ if(!window.isSecureContext||!window.DeviceOrientationEvent||!window.DeviceMotionEvent)throw Error('secure-context');
  let perms=await Promise.all([window.DeviceOrientationEvent,window.DeviceMotionEvent].map(c=>c?.requestPermission?c.requestPermission():'granted'));
  if(perms.some(p=>p!=='granted'))throw Error();
  enabled=true;$('motion').classList.add('chosen');$('info').textContent='Esperando al sensor…';
  setTimeout(()=>{if(enabled&&!latest){stop();$('info').textContent='Sin datos del sensor · Usa el panel táctil'}},3000)
- }catch{stop();$('info').textContent='Safari bloquea sensores por HTTP. Usa el control táctil; para movimiento por PAN hace falta una app nativa.'}
+ }catch(error){stop();$('info').textContent=error.message==='secure-context'?'Safari needs trusted local HTTPS for sensors. Touch control remains available.':'Sensor permission was denied; tap Movimiento and allow access.'}
 };
 addEventListener('deviceorientation',e=>{
  if(!enabled||paused||e.beta==null||e.gamma==null)return;
@@ -145,7 +145,7 @@ async function send(urgent=false){
  }catch{queue=[];$('status').textContent='Sin respuesta'}
  finally{clearTimeout(timer);busy=false;if(queue.length)send(true)}
 }
-if(remote){$('status').textContent='Buscando Wii…';$('about').textContent='Prueba por Bluetooth PAN dentro de Marea. El modo táctil funciona por HTTP. Los sensores pueden requerir HTTPS.'}
+if(remote){$('status').textContent='Buscando Wii…';$('about').textContent='Bluetooth PAN works without WiFi or Internet. Touch works over HTTP; sensors require trusted local HTTPS in Safari.'}
 setInterval(()=>{if(!paused&&(dx||dy||(m&15)))move(.035);if(remote)send()},1000/60);
 $('options').onclick=()=>{reset();$('settings').showModal()};
 $('close').onclick=()=>$('settings').close();

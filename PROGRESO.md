@@ -80,3 +80,11 @@ Desarrollo detenido por petición del propietario. No publicar ni continuar hast
 7. Investigar con fuentes primarias HID Wiimote, IOS/cIOS, Broadway/Starlet y módulo Bluetooth; evaluar proyectos existentes y persistencia al salir de Homebrew. Documentar límites sin afirmar compatibilidad global.
 8. Después de estabilizar PAN, estudiar forwarder propio, identificador, icono/banner y construcción WAD. No modificar IOS, System Menu, boot2 ni instalar un canal sin autorización expresa.
 9. Preparar release solamente con binarios validados y notas honestas; solicitar autorización antes de publicarla.
+
+## Cambio de plan: navegador Safari — 23 de diciembre de 2026
+
+- El objetivo pasa a ser Safari sin aplicación nativa. Se conserva develop/pan-0.5 y se trabaja en browser/0.6-safari.
+- pan/index.html ahora acepta HTTP o HTTPS para la ruta PAN, conserva el panel táctil y solicita DeviceOrientationEvent/DeviceMotionEvent desde el botón Movimiento. Requiere `window.isSecureContext` y muestra un diagnóstico explícito cuando Safari bloquea sensores.
+- Documentada la solución HTTPS local: Safari necesita un certificado de confianza cuyo SAN coincida con la IP privada. El HTTP del receptor sirve para táctil, pero no habilita sensores.
+- Añadido workflow .github/workflows/pan06-browser.yml para compilar con devkitPPC, validar DOL/ZIP y publicar una pre-release independiente.
+- Limitación insalvable sin cambio de infraestructura: el servidor HTTP actual de Wii no ofrece TLS ni puede hacer que Safari confíe en un certificado. Alternativas sin app: instalar/confíar una CA en iOS y usar un proxy HTTPS por PAN, o implementar TLS en la Wii.
