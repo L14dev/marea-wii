@@ -1,0 +1,10 @@
+pan/bt/
+pan/Marea-Homebrew.zip
+pan/*.o
+pan/*.elf
+pan/checkopts*
+pan/page.h
+pan/SD/
+**/__pycache__/
+dist/
+respaldo/

@@ -1,0 +1,29 @@
+name: Marea PAN 0.5 desarrollo
+on:
+  push:
+    branches: ['develop/pan-0.5']
+    paths: ['pan/**', 'tools/**', '.github/workflows/pan05.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: git clone --depth=1 --branch v1.6.2 https://github.com/bluekitchen/btstack.git pan/bt
+      - run: python3 prepare.py
+        working-directory: pan
+      - run: docker run --rm -v "$PWD/pan:/src" -w /src devkitpro/devkitppc:latest bash build.sh
+      - name: Validar y empaquetar
+        run: python3 tools/validate_package.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Marea-PAN-05-dev
+          path: |
+            dist/*.zip
+            pan/SD/apps/marea-pan/boot.dol
+          if-no-files-found: error

@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Marea · Mando web</title>
+<style>
+*{box-sizing:border-box;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+body{margin:0;color:#ebfafc;background:radial-gradient(ellipse at 50% 30%,#183656,#091628 63%);font:600 14px system-ui;display:grid;place-items:center}
+main{width:min(100%,510px);height:100vh;height:100dvh;padding:max(12px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom));display:flex;flex-direction:column;justify-content:space-between;gap:6px}
+header,nav,footer,.line,.group,.switch{display:flex;align-items:center;justify-content:space-between;gap:6px}
+header strong{font-size:23px;letter-spacing:-1px}svg{vertical-align:middle;margin-right:8px}small,footer{font-size:12px;color:#acc3d8}
+button{font:inherit;color:inherit;background:#243d58;border:1px solid #44617b;border-radius:16px;cursor:pointer;padding:9px 10px}
+button:active,.chosen{background:#57eed1;color:#09273a;border-color:transparent}
+header button{padding:7px 10px;font-size:12px}nav button{flex:1;font-size:12px;padding:10px 0}
+section{padding:12px 14px;border:1px solid #395571;border-radius:22px;background:#0a1c30}
+#field{height:clamp(74px,18dvh,170px);background:radial-gradient(#294b67 1px,transparent 1.6px) center/18px 18px;position:relative;overflow:hidden;margin:6px 0;cursor:crosshair}
+#field>*{position:absolute;transform:translate(-50%,-50%);pointer-events:none}
+#star{font-size:30px;color:#ffc857;line-height:1;text-shadow:0 0 15px #ffa72b66}
+#aim{width:30px;height:30px;border-radius:50%;border:2px solid #60f9dc;box-shadow:0 0 13px #51ffd855;display:grid;place-items:center}
+#aim:after{content:'';background:#fff;width:5px;height:5px;border-radius:50%}
+#score{color:#ffd27a}#info{font-size:11px;color:#93c4d6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.game{display:flex;flex-direction:column;justify-content:space-evenly;flex:1;gap:6px}
+.group{justify-content:space-around}
+.pad,#stick{width:min(42vw,24dvh,202px);aspect-ratio:1;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);filter:drop-shadow(0 5px #020f1f)}
+.pad i{font:700 16px system-ui;background:#d8e6f4;color:#244464;display:grid;place-items:center;pointer-events:none}
+.pad i:nth-child(1){grid-column:2;border-radius:12px 12px 0 0}.pad i:nth-child(2){grid-column:1;border-radius:12px 0 0 12px}.pad i:nth-child(4){border-radius:0 12px 12px 0}.pad i:last-child{grid-column:2;border-radius:0 0 12px 12px}
+.game button{border-radius:50%;width:min(14vw,8dvh,68px);aspect-ratio:1;padding:0;box-shadow:0 5px #051121;font-size:18px}
+.game #a{width:min(23vw,14dvh,109px);background:linear-gradient(#84ffe7,#42deca);color:#082939;font-size:32px;box-shadow:0 6px #147669}
+.game #b{position:relative;top:15px;width:min(16vw,10dvh,78px)}
+.game .on,.pad i.on,.game #a.on{background:#ffd17b;color:#17283a;box-shadow:none;translate:0 3px}
+.switch{gap:9px}.group.extra{justify-content:space-evenly}.extra button{font-size:16px;width:min(12vw,7dvh,56px)}
+#stick{border-radius:100%;background:repeating-radial-gradient(circle,#172e48 0 24%,#37536b 25%,#172e48 26% 48%);border:2px solid #42627b;position:relative}
+#knob{width:46%;height:46%;border-radius:50%;position:absolute;top:27%;left:27%;background:radial-gradient(circle at 50% 40%,#607f9b,#354e6b);border:2px solid #90acc1;box-shadow:0 4px 8px #071422}
+main:not(.nun) .nonly,.nun .pad{display:none!important}.nun .extra button{width:min(10vw,6.6dvh,53px)}
+footer button{padding:6px 10px;font-size:12px}#led{color:#5dfbdf;letter-spacing:3px}
+dialog{width:min(92vw,390px);background:#10263e;border:1px solid #496883;color:white;border-radius:24px;padding:20px;max-height:90dvh;overflow:auto;touch-action:pan-y}dialog *{touch-action:pan-y}dialog::backdrop{background:#05101dc9}dialog p{font-weight:400;line-height:1.55;color:#d0e0ec}dialog button{margin:4px}dialog h2{margin:0 0 8px}
+@media(max-height:650px) and (orientation:portrait){section{padding:7px 12px}#field{height:14dvh}nav button{padding:7px 0}main{padding:9px 12px}}
+@media(orientation:landscape) and (max-height:600px){
+main{width:min(100%,980px);display:grid;grid-template-columns:37% 61%;grid-template-rows:auto auto 1fr auto;gap:6px;padding:8px 4vw}
+header,footer{grid-column:span 2}nav{grid-column:1;grid-row:2}section{grid-column:1;grid-row:3;padding:8px}#field{height:32dvh}.game{grid-column:2;grid-row:2/4;height:100%}.pad,#stick{width:min(24vw,42dvh)}.game #a{width:min(13vw,24dvh)}.game #b{width:min(9vw,17dvh)}.extra button,.nun .extra button{width:min(6vw,12dvh)}nav button{font-size:11px;padding:6px 0}header strong{font-size:18px}small{font-size:10px}}
+</style>
+<main id="main">
+<header><strong><svg width="30" height="26" viewBox="0 0 32 28" fill="none" stroke="#52efd4" stroke-width="4" stroke-linecap="round"><path d="M3 13Q9 2 16 10T29 7M3 22Q9 11 16 19T29 16"/></svg>Marea</strong><small id="status">Solo navegador</small><button id="options">Ajustes</button></header>
+<section><div class="line"><small id="hint">Apunta y pulsa A</small><b id="score">★ 0</b></div>
+<div id="field"><span id="star">★</span><span id="aim"></span></div>
+<div id="info" aria-live="polite">Desliza el dedo para apuntar</div></section>
+<nav><button id="motion">Movimiento</button><button id="center">Centrar</button><button id="nun">Nunchuk</button></nav>
+<div class="game">
+<div class="group"><div class="pad" id="pad" aria-label="Cruceta"><i data-k="1">▲</i><i data-k="4">◀</i><i>●</i><i data-k="8">▶</i><i data-k="2">▼</i></div>
+<div class="nonly" id="stick"><div id="knob"></div></div>
+<div class="switch"><button id="b" data-k="32">B</button><button id="a" data-k="16">A</button></div></div>
+<div class="group extra"><button class="nonly" data-k="2048">C</button><button data-k="64">−</button><button data-k="128" aria-label="Home">⌂</button><button data-k="256">+</button><button data-k="512">1</button><button data-k="1024">2</button><button class="nonly" data-k="4096">Z</button></div>
+</div>
+<footer><span id="led">● ○ ○ ○</span><span id="read">B reinicia</span><button id="shake">Agitar</button></footer>
+</main>
+<dialog id="settings"><h2>Marea</h2><p id="about">Modo de práctica en este dispositivo. La web no se empareja por Bluetooth con una Wii. Para la prueba Bluetooth PAN, abre la dirección que muestra Marea en Homebrew.</p>
+<p>Desliza sobre la cuadrícula o usa la cruceta para apuntar. A recoge la estrella y B reinicia. Con Movimiento, sujeta el móvil de frente y pulsa Centrar. Agitar cambia la posición del objetivo.</p>
+<button id="audio">Sonido · Sí</button><button id="buzz">Vibración</button><button id="full">Pantalla completa</button><button id="sleep">Pausar mando</button>
+<p><label>Sensibilidad <input id="sensitivity" type="range" min="0.25" max="3" step="0.05"></label></p><p id="notice"></p><button class="chosen" id="close">Volver al mando</button></dialog>
+<script>
+const $=id=>document.getElementById(id), clamp=v=>Math.min(1,Math.max(0,v)),held=new Map(),keys=[...document.querySelectorAll('[data-k]')];
+const remote=location.protocol==='http:'&&/^\/[0-9]{6}\/?$/.test(location.pathname);
+const names=['↑','↓','←','→','A','B','−','HOME','+','1','2','C','Z','Agitar'];
+let x=.5,y=.5,gx=.75,gy=.25,s=0,m=0,dx=0,dy=0,enabled=false,base=null,latest=null,muted=false,vibe=!!navigator.vibrate,ctx,lastShake=0,busy=false,last=0,queue=[],rtt=0,acks=0,rate=0,rateAt=performance.now(),pending=false,paused=false;
+let sensitivity=1;try{sensitivity=Number(localStorage.getItem('marea.sensitivity'))||1}catch{}
+sensitivity=Math.max(.25,Math.min(3,sensitivity));
+function display(){
+ for(const [el,u,v] of [[$('aim'),x,y],[$('star'),gx,gy]]){el.style.left=u*100+'%';el.style.top=v*100+'%'}
+ $('score').textContent='★ '+s;
+ $('read').textContent=m?names.filter((n,i)=>m&(1<<i)).join(' '):'B reinicia'
+}
+function beep(hz){
+ if(vibe)navigator.vibrate?.(16);
+ if(muted||!window.AudioContext)return;
+ try{ctx??=new AudioContext();if(ctx.state==='suspended')ctx.resume();
+ const a=ctx.createOscillator(),gain=ctx.createGain();a.frequency.value=hz;gain.gain.setValueAtTime(.045,ctx.currentTime);gain.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+.09);a.connect(gain);gain.connect(ctx.destination);a.start();a.stop(ctx.currentTime+.1)}catch{}
+}
+function place(){gx=.12+Math.random()*.76;gy=.18+Math.random()*.64}
+function update(){
+ let mask=0;for(let k of held.values())mask|=k;
+ if(mask===m)return;let hit=mask&~m;m=mask;
+ keys.forEach(b=>b.classList.toggle('on',!!(m&+b.dataset.k)));
+ if(hit)beep(330);
+ if(remote){if(queue.length>=32){queue=[];$('status').textContent='Demasiados eventos; estado actualizado'}queue.push(m);send(true)}
+ else{
+ if(hit&16){let r=$('field').getBoundingClientRect();if(Math.hypot((x-gx)*r.width,(y-gy)*r.height)<25){s++;place();beep(920)}}
+ if(hit&32){s=0;x=y=.5;gx=.75;gy=.25}
+ if(hit&8192)place();
+ if(hit&15)move(.055)
+ }
+ display()
+}
+function move(d){
+ x=clamp(x+d*(dx+!!(m&8)-!!(m&4)));y=clamp(y+d*(dy+!!(m&2)-!!(m&1)));display()
+}
+function release(e){
+ if(e.currentTarget.id==='stick'){dx=dy=0;$('knob').style.transform='none'}
+ held.delete(e.pointerId);update()
+}
+for(const b of [...document.querySelectorAll('button[data-k]'),$('pad'),$('stick'),$('field')]){
+ function drag(e){
+ let r=b.getBoundingClientRect(),u=(e.clientX-r.left)/r.width*2-1,v=(e.clientY-r.top)/r.height*2-1,k=+b.dataset.k||0;
+ if(b.id==='field'){x=clamp((u+1)/2);y=clamp((v+1)/2);display()}
+ if(b.id==='pad')k=(Math.abs(u)>.27?(u>0?8:4):0)|(Math.abs(v)>.27?(v>0?2:1):0);
+ if(b.id==='stick'){let t=Math.max(1,Math.hypot(u,v));dx=u/t;dy=v/t;$('knob').style.transform='translate('+dx*58+'%,'+dy*58+'%)'}
+ held.set(e.pointerId,k);update()
+ }
+ b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);drag(e)};
+ b.onpointermove=e=>{if(held.has(e.pointerId)&&b.hasPointerCapture(e.pointerId))drag(e)};
+ b.onpointerup=b.onpointercancel=b.onlostpointercapture=release
+}
+function reset(){held.clear();dx=dy=0;$('knob').style.transform='none';queue=[];update()}
+onblur=reset;document.onvisibilitychange=reset;oncontextmenu=e=>e.preventDefault();
+$('nun').onclick=()=>{reset();$('nun').classList.toggle('chosen',$('main').classList.toggle('nun'))};
+$('center').onclick=()=>{base=latest;x=y=.5;display()};
+function shake(){if(paused||$('settings').open)return;held.set('shake',8192);update();setTimeout(()=>{held.delete('shake');update()},130)}
+$('shake').onclick=shake;
+function stop(){enabled=false;base=latest=null;$('motion').classList.remove('chosen');$('info').textContent='Control táctil'}
+$('motion').onclick=async()=>{
+ if(enabled)return stop();
+ try{
+ if(!window.isSecureContext||!window.DeviceOrientationEvent)throw Error();
+ let perms=await Promise.all([window.DeviceOrientationEvent,window.DeviceMotionEvent].map(c=>c?.requestPermission?c.requestPermission():'granted'));
+ if(perms.some(p=>p!=='granted'))throw Error();
+ enabled=true;$('motion').classList.add('chosen');$('info').textContent='Esperando al sensor…';
+ setTimeout(()=>{if(enabled&&!latest){stop();$('info').textContent='Sin datos del sensor · Usa el panel táctil'}},3000)
+ }catch{stop();$('info').textContent='Safari bloquea sensores por HTTP. Usa el control táctil; para movimiento por PAN hace falta una app nativa.'}
+};
+addEventListener('deviceorientation',e=>{
+ if(!enabled||paused||e.beta==null||e.gamma==null)return;
+ if(!Number.isFinite(e.alpha)||!Number.isFinite(e.beta)||!Number.isFinite(e.gamma))return;
+ latest=[e.gamma,e.beta,e.alpha];base??=latest;
+ const yaw=((latest[2]-base[2]+540)%360)-180;
+ let a=(screen.orientation?.angle||window.orientation||0)*Math.PI/180,u=-yaw/(65/sensitivity),v=(latest[1]-base[1])/(65/sensitivity);
+ x=clamp(.5+u*Math.cos(a)+v*Math.sin(a));y=clamp(.5+v*Math.cos(a)-u*Math.sin(a));
+ $('info').textContent='Inclinación '+Math.round(e.gamma)+'°  /  '+Math.round(e.beta)+'°';display()
+});
+addEventListener('devicemotion',e=>{let a=e.acceleration;if(enabled&&a&&Math.hypot(a.x,a.y,a.z)>16&&Date.now()-lastShake>650){lastShake=Date.now();shake()}});
+function packet(mask=m){return [mask,Math.round(x*1000),Math.round(y*1000),Math.round(dx*100),Math.round(dy*100)].join('/')}
+async function send(urgent=false){
+ if(busy||(!urgent&&performance.now()-last<1000/60))return;
+ busy=true;last=performance.now();const sent=last,mask=queue.length?queue.shift():m;let c=new AbortController(),timer=setTimeout(()=>c.abort(),1500);
+ try{
+ let r=await fetch('/'+location.pathname.split('/')[1]+'/k/'+packet(mask),{signal:c.signal,cache:'no-store'});
+ if(!r.ok)throw Error();let v=await r.json();if(v.length!==4)throw Error();
+ rtt=performance.now()-sent;acks++;const elapsed=performance.now()-rateAt;if(elapsed>=1000){rate=acks*1000/elapsed;acks=0;rateAt=performance.now()} $('info').textContent='RTT '+Math.round(rtt)+' ms · '+rate.toFixed(1)+' respuestas/s';gx=v[2]%9/8;gy=Math.floor(v[2]/9)/4;s=v[3];$('status').textContent='Wii · PAN';display()
+ }catch{queue=[];$('status').textContent='Sin respuesta'}
+ finally{clearTimeout(timer);busy=false;if(queue.length)send(true)}
+}
+if(remote){$('status').textContent='Buscando Wii…';$('about').textContent='Prueba por Bluetooth PAN dentro de Marea. El modo táctil funciona por HTTP. Los sensores pueden requerir HTTPS.'}
+setInterval(()=>{if(!paused&&(dx||dy||(m&15)))move(.035);if(remote)send()},1000/60);
+$('options').onclick=()=>{reset();$('settings').showModal()};
+$('close').onclick=()=>$('settings').close();
+$('audio').onclick=()=>{muted=!muted;$('audio').textContent='Sonido · '+(muted?'No':'Sí');beep(660)};
+$('buzz').textContent=navigator.vibrate?'Vibración · Sí':'Sin vibración disponible';
+$('buzz').disabled=!navigator.vibrate;
+$('buzz').onclick=()=>{vibe=!vibe;$('buzz').textContent='Vibración · '+(vibe?'Sí':'No');if(vibe)navigator.vibrate(90)};
+$('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{$('notice').textContent='Este navegador no permite pantalla completa.'}};
+$('sleep').onclick=()=>{paused=true;reset();$('settings').close();$('main').inert=true;$('main').style.opacity='.35';let b=document.createElement('button');b.textContent='Reactivar mando';b.style='position:fixed;top:45%;left:50%;transform:translateX(-50%)';document.body.append(b);b.onclick=()=>{b.remove();paused=false;$('main').inert=false;$('main').style.opacity=1}};
+$('sensitivity').value=sensitivity;$('sensitivity').oninput=e=>{sensitivity=Number(e.target.value);try{localStorage.setItem('marea.sensitivity',sensitivity)}catch{}};
+display()
+</script></html>
