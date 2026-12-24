@@ -1,32 +1,59 @@
 # Marea Wii
 
-Control de una aplicación Homebrew mediante Bluetooth PAN local, sin WiFi ni Internet para jugar. Marea PAN 0.4 funciona en Wii real según las pruebas del propietario. Los archivos originales y sus workflows permanecen conservados.
+Usa tu iPhone como mando táctil en **Marea PAN**, una aplicación homebrew para Wii. La consola crea una red local por Bluetooth PAN y sirve el mando directamente a Safari. Una vez instalado, puedes jugar sin Wi-Fi, sin Internet y sin instalar una app en el teléfono.
 
-## Desarrollo 0.5
+**[Descargar Marea PAN 0.5 para la SD](https://github.com/L14dev/marea-wii/releases/download/pan-0.5-dev/Marea-PAN-0.5-dev-SD.zip)** · [Todas las versiones](https://github.com/L14dev/marea-wii/releases)
 
-Fuentes editables en pan/. Se han recuperado las correcciones de transporte USB asíncrono, MEM2, DHCP y diagnóstico de la receta 0.4 antes de modificar el mando.
+## ¿Qué versión elijo?
 
-- Web: una petición en vuelo, sustitución de movimientos pendientes por el estado actual, planificación de 60 envíos/s y visualización del RTT y respuestas/s efectivas. HTTP sigue abriendo conexiones: no se promete alcanzar 60–120 Hz. El RTT mide petición y respuesta, no latencia hasta la TV.
-- Sensibilidad web persistente y permisos de ambos sensores comprobados. El modo de orientación web sigue condicionado al contexto seguro. No se ha habilitado movimiento en Safari sobre HTTP.
-- Fuente experimental SwiftUI/CoreMotion en mobile/ios con recentrado, sensibilidad y actitud fusionada solicitada a 60 Hz. Pendiente de proyecto Xcode, firma, compilación y pruebas de permisos, ejes y conectividad PAN. No es una app lista para instalar.
-- Táctil, Nunchuk, botones y diseño adaptable conservados. Mando clásico, batería y extensiones reales pendientes. Pulsaciones muy breves entre respuestas pueden perderse con el transporte de estados; falta un protocolo de eventos confirmados.
+| Versión | Estado | Descarga |
+| --- | --- | --- |
+| **0.5 dev** | Probada en una Wii real. Recomendada para empezar. | [ZIP para SD](https://github.com/L14dev/marea-wii/releases/download/pan-0.5-dev/Marea-PAN-0.5-dev-SD.zip) |
+| **1.0 beta 1** | Nueva versión de prueba. Se instala por separado y conserva la 0.5. | [ZIP para SD](https://github.com/L14dev/marea-wii/releases/download/pan-1.0-beta.1-51567320368-1/Marea-PAN-1.0-beta.1-SD.zip) |
+| **0.6 browser** | Experimental. Compilación y paquete verificados. Pendiente de prueba en consola. | [ZIP para SD](https://github.com/L14dev/marea-wii/releases/download/pan-0.6-browser-51565893106-1/Marea-PAN-0.6-browser-SD.zip) |
 
-## Compilar
+Todas las versiones incluyen panel táctil, botones, cruceta y Nunchuk virtual. El mando funciona dentro de Marea. Al salir se cierra la conexión. El menú de Wii y los juegos comerciales todavía necesitan su propio mando.
 
-Requiere Python 3, Git y devkitPro/devkitPPC con libogc. Desde pan/, clonar https://github.com/bluekitchen/btstack.git en bt con --depth=1 --branch v1.6.2. Ejecutar python3 prepare.py y bash build.sh.
+## Marea PAN 1.0 beta 1
 
-prepare.py verifica la revisión exacta 565100c1cae73dc1c5f9b239953dbdd14ae283d3 y aplica las correcciones a una descarga nueva. No reutilizar un checkout modificado por la antigua receta. En Windows ejecutar Python con -X utf8.
+La beta guarda la posición del puntero y del Nunchuk en el momento de pulsar cada botón. Si mueves el dedo mientras esperas una respuesta de la Wii, la pulsación conserva su destino original. El receptor también permite reutilizar la conexión HTTP. Falta medir la latencia en consola.
 
-Desde la raíz, python3 tools/validate_package.py valida secciones DOL, punto de entrada, página integrada, XML e icono y genera dist/Marea-PAN-0.5-dev-SD.zip. El nuevo workflow pan05.yml ejecuta preparación, compilación y empaquetado. Su primera ejecución está pendiente; no se ha enviado la rama a GitHub.
+[Descargar la beta y leer las notas](https://github.com/L14dev/marea-wii/releases/tag/pan-1.0-beta.1-51567320368-1) · [Código fuente](https://github.com/L14dev/marea-wii/tree/beta/1.0) · [Pruebas y compilación](https://github.com/L14dev/marea-wii/actions/runs/51567320368)
 
-## Validación
 
-Sintaxis JavaScript y compilación sintáctica Python comprobadas localmente. No hay Docker, devkitPPC, distribución WSL ni SDK iOS disponibles en este equipo. No se ha generado boot.dol 0.5 ni un ZIP instalable. No hay pruebas en emulador ni Wii real de 0.5. Se reutiliza el icono existente.
+| Función | Estado |
+| --- | --- |
+| Compilación y empaquetado | ✅ Verificados |
+| Botones, táctil y Nunchuk | ✅ Incluidos |
+| Movimiento y calibración | ✅ Simulación superada |
+| HTTPS directo en Wii | 🟡 Implementación experimental, desactivada |
+| Giroscopio real en Safari | ⏳ Pendiente |
+| Menú original y juegos | ⏳ Pendiente |
+| Prueba de 1.0 beta 1 en Wii real | ⏳ Pendiente |
 
-Prueba pendiente: emparejar por PAN, verificar botones y liberación tras interrupciones, medir RTT y respuestas/s durante diez minutos, probar reconexión y comparar con 0.4. En iPhone comprobar permisos CoreMotion/red local/ATS, calibración y deriva en vertical y horizontal. La actitud relativa puede derivar; no equivale a seguimiento óptico absoluto.
+## Cómo empezar
 
-## Menú, juegos y canal
+Necesitas una Wii con Homebrew Channel, una tarjeta SD y un iPhone con Bluetooth y Safari.
 
-El receptor actual funciona dentro de Homebrew. No implementa un Wiimote HID global, extensiones reales ni persistencia del PAN al salir. Un forwarder solamente iniciaría el ejecutable de SD. No se ha generado un WAD ni modificado IOS, cIOS, System Menu o boot2.
+1. Descarga el ZIP de la versión elegida. Si ya tienes Marea, guarda una copia de la carpeta `apps/marea-pan` antes de cambiar de versión.
+2. Extrae el ZIP en la raíz de la SD. Para la beta comprueba que exista `apps/marea-pan-beta/boot.dol`. Las versiones anteriores usan `apps/marea-pan/boot.dol`.
+3. Inserta la SD en la Wii y elige **Marea PAN 1.0-beta.1** o tu versión anterior en Homebrew Channel.
+4. En el iPhone, abre **Ajustes → Bluetooth**, selecciona **Marea PAN** e introduce el PIN de la televisión si se solicita.
+5. Cuando se abra la red PAN, escribe en Safari la dirección completa de la televisión, incluidos los seis dígitos finales. Desliza el dedo por el panel para mover el puntero.
 
-La investigación de IOS/Broadway/Starlet, coexistencia PAN/HID, proyectos existentes y forwarder seguro continúa pendiente. No se afirma compatibilidad con canales, WiiWare o juegos originales. Antes de distribuir hay que revisar las licencias de BTstack y sus componentes; setup.py conserva avisos en el paquete.
+Pulsa **RESET** en la consola para salir. Si reinicias Marea, vuelve a escribir la dirección que aparece en pantalla. El código cambia en cada sesión.
+
+## ¿Puedo apuntar moviendo el iPhone?
+
+Todavía no en estas descargas. El mando se sirve por HTTP y Safari requiere un contexto seguro para acceder a los sensores. La beta incorpora un modo experimental que usa la velocidad de giro y permite recentrar el puntero. Solo se ha probado con datos simulados. En Safari usa el panel táctil hasta que esté disponible HTTPS de confianza.
+
+## Código y desarrollo
+
+La rama principal conserva los archivos originales. Para consultar o compilar las versiones recientes, elige la rama correspondiente.
+
+- [Código de Marea PAN 0.5](https://github.com/L14dev/marea-wii/tree/develop/pan-0.5)
+- [Desarrollo de Safari y Bluetooth PAN 0.6](https://github.com/L14dev/marea-wii/tree/browser/0.6-safari)
+- [Guía técnica de HTTPS y pruebas](https://github.com/L14dev/marea-wii/blob/beta/1.0/docs/SAFARI-BLUETOOTH-PAN.md)
+- [Compilación y validación de 0.6 en GitHub Actions](https://github.com/L14dev/marea-wii/actions/runs/51565893106)
+
+Marea utiliza [BTstack](https://github.com/bluekitchen/btstack) y lwIP. Consulta los avisos y condiciones de uso en `LICENCIAS-Marea-PAN.txt`, incluido en el paquete para SD.
