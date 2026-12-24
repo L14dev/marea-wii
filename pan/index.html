@@ -42,11 +42,15 @@ main:not(.classic) .conly,.classic #shake{display:none!important}
 .classic .game #a,.classic .game #b{width:min(12vw,9dvh);font-size:20px;top:0}
 .classic .extra button{width:min(9vw,6dvh);font-size:13px}
 .classic .group{gap:3px}
+#channels{background:#0b2334;color:#edfaff;display:grid;place-content:center;gap:4px;text-align:center;inset:0;transform:none;font-size:12px}
+#channels[hidden]{display:none}
+#channels b{color:#62f5d6;font-size:16px}
+#channels progress{width:100%;height:6px;accent-color:#62f5d6}
 </style>
 <main id="main">
 <header><strong><svg width="30" height="26" viewBox="0 0 32 28" fill="none" stroke="#52efd4" stroke-width="4" stroke-linecap="round"><path d="M3 13Q9 2 16 10T29 7M3 22Q9 11 16 19T29 16"/></svg>Marea</strong><small id="status">Solo navegador</small><button id="options">Ajustes</button></header>
 <section><div class="line"><small id="hint">Apunta y pulsa A</small><b id="score">★ 0</b></div>
-<div id="field"><span id="star">★</span><span id="aim"></span></div>
+<div id="field"><span id="star">★</span><span id="aim"></span><div id="channels" hidden><b id="target"></b><span id="instruction"></span><progress id="hold" max="100" value="0"></progress></div></div>
 <div id="sensor" role="status"></div><div id="info" aria-live="polite">Desliza el dedo para apuntar</div></section>
 <nav><button id="motion">Movimiento</button><button id="center">Centrar</button><button id="nun">Nunchuk</button></nav>
 <div class="game">
@@ -57,8 +61,8 @@ main:not(.classic) .conly,.classic #shake{display:none!important}
 </div>
 <footer><span id="led">● ○ ○ ○</span><span id="read">B reinicia</span><button id="shake">Agitar</button></footer>
 </main>
-<dialog id="settings"><h2>Marea 1.0 beta 4 · HTTPS</h2><p id="about">Modo de práctica en este dispositivo. La web no se empareja por Bluetooth con una Wii. Para la prueba Bluetooth PAN, abre la dirección que muestra Marea en Homebrew.</p>
-<p>Desliza sobre la cuadrícula o usa la cruceta para apuntar. A recoge la estrella y B reinicia. Para calibrar el giroscopio, activa Movimiento, mantén el móvil quieto un segundo y pulsa Centrar. Agitar cambia la posición del objetivo.</p>
+<dialog id="settings"><h2>Marea 1.0 beta 5 · HTTPS</h2><p id="about">Modo de práctica en este dispositivo. La web no se empareja por Bluetooth con una Wii. Para la prueba Bluetooth PAN, abre la dirección que muestra Marea en Homebrew.</p>
+<p>En la Wii, HOME abre el selector de Marea. Al abrir un canal se corta PAN y necesitas otro mando. Desliza sobre la cuadrícula o usa la cruceta para apuntar. A recoge la estrella y B reinicia. Para calibrar el giroscopio, activa Movimiento, mantén el móvil quieto un segundo y pulsa Centrar. Agitar cambia la posición del objetivo.</p>
 <button id="audio">Sonido · Sí</button><button id="buzz">Vibración</button><button id="full">Pantalla completa</button><button id="sleep">Pausar mando</button>
 <p><label>Perfil <select id="profile"><option value="0">Wiimote</option><option value="1">Nunchuk</option><option value="2">Clásico</option></select></label></p>
 <p><label>Zona muerta <input type="range" min="0" max="40" value="12" id="dead"> <output id="deadValue">12%</output></label></p>
@@ -79,7 +83,7 @@ sensitivity=Math.max(.25,Math.min(3,sensitivity));
 function display(){
  for(const [el,u,v] of [[$('aim'),x,y],[$('star'),gx,gy]]){el.style.left=u*100+'%';el.style.top=v*100+'%'}
  $('score').textContent='★ '+s;
- $('read').textContent=m?(profile===2?[...names.slice(0,9),'X','Y','ZL','ZR','L','R']:names).filter((n,i)=>m&(1<<i)).join(' '):bridge?'A selecciona':'B reinicia'
+ $('read').textContent=channelState?'Al abrir se corta PAN':m?(profile===2?[...names.slice(0,9),'X','Y','ZL','ZR','L','R']:names).filter((n,i)=>m&(1<<i)).join(' '):bridge?'A selecciona':remote?'HOME · Canales':'B reinicia'
 }
 function beep(hz){
  if(vibe)navigator.vibrate?.(16);
@@ -119,6 +123,7 @@ function release(e){
 for(const b of [...document.querySelectorAll('button[data-k]'),$('pad'),$('stick'),$('rightStick'),$('field')]){
  function drag(e){
  let r=b.getBoundingClientRect(),u=(e.clientX-r.left)/r.width*2-1,v=(e.clientY-r.top)/r.height*2-1,k=+b.dataset.k||0;
+ if(b.id==='field'&&channelState)return;
  if(b.id==='field'){if(enabled)stop();x=clamp((u+1)/2);y=clamp((v+1)/2);display()}
  if(b.id==='pad')k=(Math.abs(u)>.27?(u>0?8:4):0)|(Math.abs(v)>.27?(v>0?2:1):0);
  if(b.id==='stick'||b.id==='rightStick'){
@@ -244,6 +249,20 @@ addEventListener('devicemotion',e=>{
    sample('Giroscopio')
  }
  let a=e.acceleration;if(!bridge&&profile!==2&&enabled&&a&&Math.hypot(a.x,a.y,a.z)>16&&Date.now()-lastShake>650){lastShake=Date.now();shake()}});
+let channelState=0;
+function showChannels(v){
+ if(bridge||v.length!==10)return;
+ const [state,index,count,hi,lo,progress]=v.slice(4);
+ channelState=state;
+ $('channels').hidden=!state;
+ $('hint').textContent=state?'Marea · '+(index+1)+' de '+(count+1):'Apunta y pulsa A';
+ $('score').style.visibility=state?'hidden':'visible';
+ if(!state)return;
+ const code=String.fromCharCode(lo>>>24,(lo>>>16)&255,(lo>>>8)&255,lo&255);
+ $('target').textContent=index?'Canal '+code+' · '+hi.toString(16).padStart(8,'0'):'Menú original de Wii';
+ $('instruction').textContent=state===1?'−/+ cambiar · A elegir · B salir':state===4?'Cerrando PAN…':'Mantén + 1,5 s · B cancelar';
+ $('hold').value=progress;
+}
 function packet(mask=m){
  const values=[mask,Math.round(x*1000),Math.round(y*1000),Math.round(dx*100),Math.round(dy*100)];
  if(profile)values.push(Math.round(rx*100),Math.round(ry*100),profile);
@@ -265,7 +284,7 @@ addEventListener('pageshow',wake);
 addEventListener('visibilitychange',wake);
 async function send(urgent=false){
  // The periodic caller already runs at 60 Hz. Never overlap requests.
- if(busy||expired||performance.now()<retryAt||(document.hidden&&!urgent))return;
+ if(channelState===4||busy||expired||performance.now()<retryAt||(document.hidden&&!urgent))return;
  if(failures)queue=[];
 
  busy=true;last=performance.now();const sent=last,payload=failures?'0/500/500/0/0':queue.length?queue.shift():packet();let c=new AbortController(),timer=setTimeout(()=>c.abort(),1500);
@@ -274,13 +293,14 @@ async function send(urgent=false){
  if(r.status===404){expired=true;throw Error()}
  if(!r.ok)throw Error();
  const v=await r.json();
- if(!Array.isArray(v)||v.length!==4||!v.every(Number.isFinite))throw Error();
+ if(!Array.isArray(v)||![4,10].includes(v.length)||!v.every(Number.isFinite))throw Error();
  if(failures){reset();failures=0;retryAt=0;rateAt=performance.now();acks=0;rate=0}
  rtt=performance.now()-sent;acks++;const elapsed=performance.now()-rateAt;if(elapsed>=1000){rate=acks*1000/elapsed;acks=0;rateAt=performance.now()} $('info').textContent='RTT '+Math.round(rtt)+' ms · '+rate.toFixed(0)+' resp/s · '+fps+' FPS';if(bridge){
    $('status').textContent=v[0]?'Wii · ESP32':'ESP32 · Sin Wii';
    if(v[1]&&!rumbling&&vibe)navigator.vibrate?.(60);
    rumbling=!!v[1];return
  }
+ showChannels(v);
  gx=v[2]%9/8;gy=Math.floor(v[2]/9)/4;s=v[3];$('status').textContent='Wii · PAN';display()
  }catch{
    failures++;

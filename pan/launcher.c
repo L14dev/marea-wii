@@ -1,0 +1,34 @@
+#include <gccore.h>
+#include <ogc/es.h>
+#include <ogc/wiilaunch.h>
+#include "launcher.h"
+
+Navigator nav;
+static u64 titles[1024] __attribute__((aligned(32)));
+static const u64 menu=0x0000000100000002ULL;
+
+static int ticket_ok(u64 id){
+    u32 count=0;
+    return ES_GetNumTicketViews(id,&count)>=0 && count>0 && count<=4;
+}
+void launcher_init(void){
+    u32 total=0;
+    nav=(Navigator){0};
+    if(ES_GetNumTitles(&total)<0 || total==0 || total>1024)return;
+    if(ES_GetTitles(titles,total)<0)return;
+    for(u32 i=0;i<total;i++){
+        u64 id=titles[i];
+        if(channel_allowed(id) && ticket_ok(id))titles[nav.count++]=id;
+    }
+}
+uint64_t launcher_target(void){
+    if(!nav.index)return menu;
+    return nav.index<=nav.count?titles[nav.index-1]:0;
+}
+int launcher_run(void){
+    u64 id=launcher_target();
+    if(nav.state!=LEAVING || (id!=menu && !channel_allowed(id)) || !ticket_ok(id))return -1;
+    int rc=WII_Initialize();
+    if(rc<0)return rc;
+    return id==menu?WII_ReturnToMenu():WII_LaunchTitle(id);
+}

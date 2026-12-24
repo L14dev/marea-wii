@@ -8,6 +8,7 @@
 #include "hci_transport.h"
 #include "btstack_defines.h"
 #include "version.h"
+#include "launcher.h"
 
 extern void start_pan(void);
 extern void poll_pan(void);
@@ -115,11 +116,14 @@ int main(void){
  snprintf(route,sizeof route,"/%06u",100000u+rand()%900000u);
  printf("\x1b[2;2HMAREA PAN " MAREA_VERSION "   /   Bluetooth experimental\n\n  Iniciando Bluetooth...  RESET para salir.\n");
  fflush(stdout);
+ launcher_init();
  start_pan();
  u32 last=hal_time_ms()-200;
  while(!quit){
   if(!fault){pump();poll_pan();}else usleep(10000);
   u32 now=hal_time_ms();
+  if(nav.state==LEAVING && now-nav.started>=350)break;
+  if(nav.state!=PLAY && (now-nav.last>750 || stage==5 || fault))nav_cancel(&nav);
   if(now-last<100)continue;
   last=now;
   const char *states[]={"Iniciando adaptador","Visible: Marea PAN","Red PAN abierta","Mando web cargado","Datos del mando recibidos","Red cerrada","Error de enlace PAN","Enlace Bluetooth sin PAN"};
@@ -146,7 +150,14 @@ int main(void){
   u32 start=hal_time_ms();
   while(fd>=0&&!fault&&hal_time_ms()-start<1000){pump();poll_pan();}
  }
- finish();return 0;
+ finish();
+ if(!quit && !fault && nav.state==LEAVING){
+  int result=launcher_run();
+  VIDEO_SetBlack(FALSE);VIDEO_Flush();
+  printf("\x1b[2J\x1b[2;2HNo se pudo abrir el destino (%d). Volviendo a Homebrew.\n",result);
+  fflush(stdout);sleep(4);
+ }
+ return 0;
 }
 
 void notify_sent(void){

@@ -1,6 +1,6 @@
 from pathlib import Path as P
 import os
-version=os.environ.get('MAREA_VERSION','1.0-beta.4')
+version=os.environ.get('MAREA_VERSION','1.0-beta.5')
 P('version.h').write_text(f'#define MAREA_VERSION "{version}"\n')
 P('lwipopts.h').write_text('''#include <sys/types.h>
 #undef BYTE_ORDER

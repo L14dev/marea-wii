@@ -38,7 +38,7 @@ def check(tmp):
     assert a.read().endswith(b"\r\n\r\nOK")
     helper = Path(tmp)/"Preparar-HTTPS.py"
     helper.write_bytes(Path(__file__).with_name("provision_tls.py").read_bytes())
-    app=Path(tmp)/"apps/marea-pan-beta4"
+    app=Path(tmp)/"apps/marea-pan-beta5"
     app.mkdir(parents=True)
     (app/"boot.dol").touch()
     subprocess.run([sys.executable,str(helper)],check=True)

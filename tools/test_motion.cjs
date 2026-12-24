@@ -98,6 +98,13 @@ async function test(){
  assert.equal(urls[1],'/123456/k/0/500/500/0/0');
  assert.equal(run('failures'),0);
  assert.match(el('info').textContent,/FPS/);
+ ctx.fetch=async()=>({ok:true,json:async()=>[4,2,15,0,1,1,2,65537,0x4c554c5a,0]});
+ await run('send()');
+ assert.match(el('target').textContent,/LULZ/);
+ run('showChannels([0,0,0,0,3,0,2,1,2,60])');
+ assert.equal(el('hold').value,60);
+ run('showChannels([0,0,0,0,0,0,2,0,0,0])');
+ assert.equal(el('channels').hidden,true);
  ctx.fetch=async()=>({status:404});
  await run('send()');
  assert.equal(run('expired'),true);

@@ -3,6 +3,7 @@
 #include "classic/btstack_link_key_db_memory.h"
 #include "lwip/apps/fs.h"
 #include "page.h"
+#include "launcher.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -36,13 +37,17 @@ int fs_open_custom(struct fs_file *f,const char *url){
  if(now-last>750)prev=0;
  last=now;x=(u*8+500)/1000;y=(v*4+500)/1000;
  int pressed=m&~prev;prev=m;
+ if(!nav_input(&nav,m,now)){
  if(mode!=2&&(pressed&8192))goal=(goal+17)%45;
  if((pressed&16)&&x+y*9==goal){goal=(goal+17)%45;points++;}
  if(pressed&32){goal=15;points=0;}
- char *out=malloc(224);if(!out)return 0;
- char body[64];
- int len=snprintf(body,sizeof body,"[%d,%d,%d,%d]",x,y,goal,points);
- snprintf(out,224,"HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nCache-Control: no-store\r\nContent-Length: %d\r\n\r\n%s",len,body);
+ }
+ char *out=malloc(320);if(!out)return 0;
+ char body[144];
+ uint64_t id=nav.state?launcher_target():0;
+ int len=snprintf(body,sizeof body,"[%d,%d,%d,%d,%u,%u,%u,%u,%u,%u]",x,y,goal,points,
+   nav.state,nav.index,nav.count,(unsigned)(id>>32),(unsigned)id,nav.progress);
+ snprintf(out,320,"HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nCache-Control: no-store\r\nContent-Length: %d\r\n\r\n%s",len,body);
  serve(f,out);f->flags|=FS_FILE_FLAGS_HEADER_PERSISTENT;f->pextension=out;return 1;
 }
 void fs_close_custom(struct fs_file *f){free(f->pextension);}
@@ -52,6 +57,19 @@ void draw_game(void){
  printf("  DHCP %d  D %d  O %d  R %d  ACK %d  ERR %d       \n",udp67,discover,offers,requests,acks,dherr);
  printf("  TCP80 %d  HTTP %d   Prueba: http://192.168.7.1/ok     \n",tcp80,webhits);
  printf("\x1b[14;2HEstrellas: %-6d   Botones: %04X    %-10s\n\n",points,live?prev:0,live?"Activo":"En espera");
+ if(nav.state){
+  uint64_t id=launcher_target();
+  unsigned code=(unsigned)id;
+  printf("  MAREA  /  CANALES    %u de %u                                \n",nav.index+1,nav.count+1);
+  if(nav.index)printf("  Canal %c%c%c%c   %08X-%08X                            \n",code>>24,(code>>16)&255,(code>>8)&255,code&255,(unsigned)(id>>32),code);
+  else printf("  Volver al menu original de Wii                              \n");
+  printf("  Al salir, el movil se desconecta. Usa un mando real.        \n");
+  if(nav.state==BROWSE)printf("  -/+ cambiar    A seleccionar    B cancelar                  \n");
+  else if(nav.state==LEAVING)printf("  Cerrando PAN...                                             \n");
+  else printf("  Manten + durante 1.5 s (%3u%%)    B cancelar                \n",nav.progress);
+  printf("\x1b[J");
+  return;
+ }
  for(int j=0;j<5;j++){
   printf("      ");
   for(int i=0;i<9;i++){
@@ -61,7 +79,7 @@ void draw_game(void){
   printf("\n");
  }
  printf("  %-9s L %4d %4d    R %4d %4d             \n",profile==2?"Clasico":profile?"Nunchuk":"Wiimote",live?axes[0]:0,live?axes[1]:0,live?axes[2]:0,live?axes[3]:0);
- printf("  Apunta con el dedo. A recoge, B reinicia.\n");
+ printf("  Apunta con el dedo. A recoge, B reinicia. HOME: canales.\n");
 }
 void start_pan(void){
  btstack_memory_init();
