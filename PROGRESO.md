@@ -96,3 +96,4 @@ Desarrollo detenido por petición del propietario. No publicar ni continuar hast
 - Probado en PC con node tools/test_motion.cjs y dos preparaciones consecutivas en una copia limpia de BTstack. Verificadas cadena, IP y correspondencia de clave con cryptography en directorio temporal. Sin mediciones físicas.
 - GitHub CLI rechazó la credencial y Git falló con Schannel. No se confirmaron las últimas ejecuciones ni publicaciones. Sin Docker ni devkitPPC local. No se generaron artefactos nuevos. Sin cambios en 0.5, respaldos ni componentes de consola.
 - Acceso confirmado desde Windows. Actions 51314910716 terminó correctamente y publicó pan-0.6-browser-51314910716-1 antes de estos cambios.
+- Commit 7a098fa compilado y publicado por Actions 51565893106 como pan-0.6-browser-51565893106-1 (HTTP). Descargados ZIP y DOL, SHA-256 coincidentes con GitHub. DOL idéntico dentro y fuera del ZIP. Verificados HTML y versión. Pendientes emulador y hardware.
