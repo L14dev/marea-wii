@@ -8,3 +8,5 @@ pan/SD/
 **/__pycache__/
 dist/
 respaldo/
+pan/version.h
+marea-private/

@@ -1,19 +1,7 @@
 from pathlib import Path as P
-import zipfile
-t=P('bt/example/pan_lwip_http_server.c').read_text()
-t=t[:t.index('#ifdef ENABLE_TEST_FILE_DOWNLOAD')]+t[t.index('/* @section DHCP Server Setup'):]
-t=t.replace('#include <stdio.h>','#include <stdio.h>\nextern int stage; extern char pin[];\n#define printf(...) ((void)0)')
-t=t.replace('PAN HTTP 00:00:00:00:00:00','Marea PAN').replace('event_addr, "0000"','event_addr, pin')
-t=t.replace('case HCI_EVENT_PIN_CODE_REQUEST:', '''case BTSTACK_EVENT_STATE:
-                    if(btstack_event_state_get_state(packet)==HCI_STATE_WORKING)stage=1;
-                    break;
-                case HCI_EVENT_CONNECTION_COMPLETE:
-                    if(!hci_event_connection_complete_get_status(packet))stage=7;
-                    break;
-                case HCI_EVENT_PIN_CODE_REQUEST:''')
-t=t.replace('case BNEP_EVENT_CHANNEL_OPENED:', 'case BNEP_EVENT_CHANNEL_OPENED: stage=bnep_event_channel_opened_get_status(packet)?6:2;')
-t=t.replace('case BNEP_EVENT_CHANNEL_CLOSED:', 'case BNEP_EVENT_CHANNEL_CLOSED: stage=5;')
-P('service.c').write_text(t)
+import os
+version=os.environ.get('MAREA_VERSION','0.6-browser')
+P('version.h').write_text(f'#define MAREA_VERSION "{version}"\n')
 P('lwipopts.h').write_text('''#include <sys/types.h>
 #undef BYTE_ORDER
 #define BYTE_ORDER 4321
@@ -23,8 +11,25 @@ P('lwipopts.h').write_text('''#include <sys/types.h>
 #define LWIP_HTTPD_SUPPORT_11_KEEPALIVE 0
 #define LWIP_HTTPD_MAX_REQUEST_URI_LEN 128
 #define LWIP_HTTPD_REQ_BUFSIZE 2048
+#ifdef MAREA_TLS
+#define MEMP_NUM_ALTCP_PCB 16
+#define LWIP_ALTCP 1
+#define LWIP_ALTCP_TLS 1
+#define LWIP_ALTCP_TLS_MBEDTLS 1
+#define HTTPD_ENABLE_HTTPS 1
+#define MEM_SIZE 524288
+#else
 #define MEM_SIZE 131072
+#endif
 #define LWIP_DHCP 0
+#define LWIP_IP_ACCEPT_UDP_PORT(port) ((port) == PP_HTONS(67))
+#define TCP_MSS 536
+#define TCP_SND_BUF (4*TCP_MSS)
+#define TCP_WND (6*TCP_MSS)
+#define PBUF_POOL_BUFSIZE 1664
+#define PBUF_POOL_SIZE 20
+#define LWIP_HTTPD_MAX_REQ_LENGTH 2048
+#define LWIP_HTTPD_REQ_QUEUELEN 8
 #define LWIP_PROVIDE_ERRNO 0
 #include "bt/platform/lwip/port/lwipopts.h"
 #if BYTE_ORDER != 4321
@@ -38,10 +43,10 @@ P('page.h').write_text('static const char page[]={'+','.join(map(str,b))+',0};\n
 out=P('SD/apps/marea-pan')
 out.mkdir(parents=True,exist_ok=True)
 (out/'icon.png').write_bytes(P('icon.png').read_bytes())
-(out/'meta.xml').write_text('''<?xml version="1.0" encoding="UTF-8"?>
-<app version="1"><name>Marea PAN 0.5 (desarrollo)</name><coder>Marea</coder><version>0.5-dev</version>
+(out/'meta.xml').write_text(f'''<?xml version="1.0" encoding="UTF-8"?>
+<app version="1"><name>Marea PAN {version}</name><coder>Marea</coder><version>{version}</version>
 <short_description>Prueba de Bluetooth sin Wi-Fi</short_description>
-<long_description>Abre Ajustes y Bluetooth en el iPhone. Busca Marea PAN. Si se abre la red, introduce la URL de la tele en Safari. Usa RESET para salir. No controla otros juegos. Uso personal.</long_description></app>''')
+<long_description>Control tactil experimental por Bluetooth PAN sin Wi-Fi. Abre en Safari la URL de la tele. Movimiento requiere HTTPS de confianza. Solo Homebrew. RESET para salir.</long_description></app>''')
 licenses=[P('bt/LICENSE'),P('bt/3rd-party/lwip/core/COPYING'),P('bt/3rd-party/lwip/dhcp-server/dhserver.c'),P('bt/example/pan_lwip_http_server.c')]
 P('SD/LICENCIAS-Marea-PAN.txt').write_text('Marea PAN - uso personal no comercial. BTstack v1.6.2 y lwIP.\n'+
  '\n'.join(str(p)+'\n'+(p.read_text(errors='replace').split('*/')[0]+'*/' if p.suffix=='.c' else p.read_text(errors='replace')) for p in licenses if p.exists()))

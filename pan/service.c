@@ -272,6 +272,10 @@ static void network_setup(void){
 
     // start HTTP Server
     httpd_init();
+#ifdef MAREA_TLS
+    extern void marea_start_tls(void);
+    marea_start_tls();
+#endif
 }
 /* LISTING_END */
 

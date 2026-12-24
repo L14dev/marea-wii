@@ -9,6 +9,15 @@ NET=($L/core/*.c $L/core/ipv4/*.c $L/netif/ethernet.c $L/apps/http/{fs,httpd}.c)
 export PATH="$DEVKITPPC/bin:$DEVKITPRO/tools/bin:$PATH"
 CC="powerpc-eabi-gcc -mrvl -mcpu=750 -meabi -mhard-float -DGEKKO -O2 -ffunction-sections -fdata-sections -std=gnu11"
 LIB=$DEVKITPRO/libogc
+EXTRA=()
+LIBS=()
+if [[ ${MAREA_TLS:-0} == 1 ]]; then
+  : "${WII_MBEDTLS:?Specify a Wii port with hardware entropy}"
+  CC+=" -DMAREA_TLS"
+  INC+=" -I$WII_MBEDTLS/include -I$LIB/include"
+  EXTRA=(tls.c "$L"/apps/altcp_tls/*.c)
+  LIBS=(-L"$WII_MBEDTLS/lib" -lmbedtls -lmbedx509 -lmbedcrypto -lfat)
+fi
 $CC -I$B -I. -I$LIB/include -c wii.c -o wii.o
-$CC $INC -Wl,--gc-sections wii.o pan.c service.c $S "${SRC[@]}" "${NET[@]}" -L$LIB/lib/wii -logc -lm -o pan.elf
+$CC $INC -Wl,--gc-sections wii.o pan.c service.c $S "${SRC[@]}" "${NET[@]}" "${EXTRA[@]}" "${LIBS[@]}" -L$LIB/lib/wii -logc -lm -o pan.elf
 elf2dol pan.elf SD/apps/marea-pan/boot.dol

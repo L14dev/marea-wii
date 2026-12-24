@@ -10,10 +10,14 @@ jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    env:
+      MAREA_VERSION: 0.6-browser
+      MAREA_PACKAGE: Marea-PAN-0.6-browser-SD.zip
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - run: node tools/test_motion.cjs
       - run: git clone --depth=1 --branch v1.6.2 https://github.com/bluekitchen/btstack.git pan/bt
       - run: python3 prepare.py
         working-directory: pan
@@ -24,7 +28,7 @@ jobs:
         with:
           name: Marea-PAN-06-browser
           path: |
-            dist/Marea-PAN-0.5-dev-SD.zip
+            dist/Marea-PAN-0.6-browser-SD.zip
             pan/SD/apps/marea-pan/boot.dol
           if-no-files-found: error
       - name: Publish validated prerelease
@@ -34,4 +38,4 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           tag=pan-0.6-browser-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}
-          gh release create "$tag" dist/Marea-PAN-0.5-dev-SD.zip pan/SD/apps/marea-pan/boot.dol --target "$GITHUB_SHA" --title "Marea PAN browser ${GITHUB_RUN_ID}.${GITHUB_RUN_ATTEMPT}" --prerelease --latest=false --notes-file docs/SAFARI-BLUETOOTH-PAN.md
+          gh release create "$tag" dist/Marea-PAN-0.6-browser-SD.zip pan/SD/apps/marea-pan/boot.dol --target "$GITHUB_SHA" --title "Marea PAN 0.6 browser ${GITHUB_RUN_ID}.${GITHUB_RUN_ATTEMPT}" --prerelease --latest=false --notes-file docs/SAFARI-BLUETOOTH-PAN.md

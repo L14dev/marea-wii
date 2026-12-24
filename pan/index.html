@@ -41,7 +41,7 @@ header,footer{grid-column:span 2}nav{grid-column:1;grid-row:2}section{grid-colum
 <header><strong><svg width="30" height="26" viewBox="0 0 32 28" fill="none" stroke="#52efd4" stroke-width="4" stroke-linecap="round"><path d="M3 13Q9 2 16 10T29 7M3 22Q9 11 16 19T29 16"/></svg>Marea</strong><small id="status">Solo navegador</small><button id="options">Ajustes</button></header>
 <section><div class="line"><small id="hint">Apunta y pulsa A</small><b id="score">★ 0</b></div>
 <div id="field"><span id="star">★</span><span id="aim"></span></div>
-<div id="info" aria-live="polite">Desliza el dedo para apuntar</div></section>
+<div id="sensor" role="status"></div><div id="info" aria-live="polite">Desliza el dedo para apuntar</div></section>
 <nav><button id="motion">Movimiento</button><button id="center">Centrar</button><button id="nun">Nunchuk</button></nav>
 <div class="game">
 <div class="group"><div class="pad" id="pad" aria-label="Cruceta"><i data-k="1">▲</i><i data-k="4">◀</i><i>●</i><i data-k="8">▶</i><i data-k="2">▼</i></div>
@@ -98,7 +98,7 @@ function release(e){
 for(const b of [...document.querySelectorAll('button[data-k]'),$('pad'),$('stick'),$('field')]){
  function drag(e){
  let r=b.getBoundingClientRect(),u=(e.clientX-r.left)/r.width*2-1,v=(e.clientY-r.top)/r.height*2-1,k=+b.dataset.k||0;
- if(b.id==='field'){x=clamp((u+1)/2);y=clamp((v+1)/2);display()}
+ if(b.id==='field'){if(enabled)stop();x=clamp((u+1)/2);y=clamp((v+1)/2);display()}
  if(b.id==='pad')k=(Math.abs(u)>.27?(u>0?8:4):0)|(Math.abs(v)>.27?(v>0?2:1):0);
  if(b.id==='stick'){let t=Math.max(1,Math.hypot(u,v));dx=u/t;dy=v/t;$('knob').style.transform='translate('+dx*58+'%,'+dy*58+'%)'}
  held.set(e.pointerId,k);update()
@@ -113,25 +113,28 @@ $('nun').onclick=()=>{reset();$('nun').classList.toggle('chosen',$('main').class
 $('center').onclick=()=>{base=latest;x=y=.5;display()};
 function shake(){if(paused||$('settings').open)return;held.set('shake',8192);update();setTimeout(()=>{held.delete('shake');update()},130)}
 $('shake').onclick=shake;
-function stop(){enabled=false;base=latest=null;$('motion').classList.remove('chosen');$('info').textContent='Control táctil'}
+let sensorTimer;
+function stop(){clearTimeout(sensorTimer);enabled=false;base=latest=null;$('motion').classList.remove('chosen');$('sensor').textContent='Control táctil'}
 $('motion').onclick=async()=>{
  if(enabled)return stop();
  try{
  if(!window.isSecureContext||!window.DeviceOrientationEvent||!window.DeviceMotionEvent)throw Error('secure-context');
  let perms=await Promise.all([window.DeviceOrientationEvent,window.DeviceMotionEvent].map(c=>c?.requestPermission?c.requestPermission():'granted'));
  if(perms.some(p=>p!=='granted'))throw Error();
- enabled=true;$('motion').classList.add('chosen');$('info').textContent='Esperando al sensor…';
- setTimeout(()=>{if(enabled&&!latest){stop();$('info').textContent='Sin datos del sensor · Usa el panel táctil'}},3000)
- }catch(error){stop();$('info').textContent=error.message==='secure-context'?'Safari needs trusted local HTTPS for sensors. Touch control remains available.':'Sensor permission was denied; tap Movimiento and allow access.'}
+ enabled=true;$('motion').classList.add('chosen');$('sensor').textContent='Esperando al sensor…';
+ sensorTimer=setTimeout(()=>{if(enabled&&!latest){stop();$('sensor').textContent='Sin datos del sensor · Usa el panel táctil'}},3000)
+ }catch(error){stop();$('sensor').textContent=error.message==='secure-context'?'Movimiento requiere HTTPS de confianza. Usa el táctil.':'Permiso denegado. Pulsa Movimiento y permite el acceso.'}
 };
 addEventListener('deviceorientation',e=>{
- if(!enabled||paused||e.beta==null||e.gamma==null)return;
+ if(!enabled||paused||$('settings').open||e.beta==null||e.gamma==null)return;
  if(!Number.isFinite(e.alpha)||!Number.isFinite(e.beta)||!Number.isFinite(e.gamma))return;
- latest=[e.gamma,e.beta,e.alpha];base??=latest;
+ const angle=screen.orientation?.angle??window.orientation??0;
+ latest=[e.gamma,e.beta,e.alpha,angle];
+ if(!base||base[3]!==angle)base=latest;
  const yaw=((latest[2]-base[2]+540)%360)-180;
- let a=(screen.orientation?.angle||window.orientation||0)*Math.PI/180,u=-yaw/(65/sensitivity),v=(latest[1]-base[1])/(65/sensitivity);
+ let a=angle*Math.PI/180,u=-yaw/(65/sensitivity),v=(((latest[1]-base[1]+540)%360)-180)/(65/sensitivity);
  x=clamp(.5+u*Math.cos(a)+v*Math.sin(a));y=clamp(.5+v*Math.cos(a)-u*Math.sin(a));
- $('info').textContent='Inclinación '+Math.round(e.gamma)+'°  /  '+Math.round(e.beta)+'°';display()
+ $('sensor').textContent='Inclinación '+Math.round(e.gamma)+'°  /  '+Math.round(e.beta)+'°';display()
 });
 addEventListener('devicemotion',e=>{let a=e.acceleration;if(enabled&&a&&Math.hypot(a.x,a.y,a.z)>16&&Date.now()-lastShake>650){lastShake=Date.now();shake()}});
 function packet(mask=m){return [mask,Math.round(x*1000),Math.round(y*1000),Math.round(dx*100),Math.round(dy*100)].join('/')}

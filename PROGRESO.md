@@ -88,3 +88,11 @@ Desarrollo detenido por petición del propietario. No publicar ni continuar hast
 - Documentada la solución HTTPS local: Safari necesita un certificado de confianza cuyo SAN coincida con la IP privada. El HTTP del receptor sirve para táctil, pero no habilita sensores.
 - Añadido workflow .github/workflows/pan06-browser.yml para compilar con devkitPPC, validar DOL/ZIP y publicar una pre-release independiente.
 - Limitación insalvable sin cambio de infraestructura: el servidor HTTP actual de Wii no ofrece TLS ni puede hacer que Safari confíe en un certificado. Alternativas sin app: instalar/confíar una CA en iOS y usar un proxy HTTPS por PAN, o implementar TLS en la Wii.
+
+## Reanudación en browser/0.6-safari
+
+- Integración opcional de httpd_inits en pan/tls.c y generación privada de certificados. Consulta docs/SAFARI-BLUETOOTH-PAN.md. Actions sigue en HTTP. Pendientes la biblioteca para Wii con entropía verificada, compilación y prueba TLS en hardware.
+- Corregidos el literal de versión del DOL, los nombres del ZIP y el aislamiento de archivos del paquete. La preparación conserva service.c y genera los ajustes de red desde setup.py.
+- Probado en PC con node tools/test_motion.cjs y dos preparaciones consecutivas en una copia limpia de BTstack. Verificadas cadena, IP y correspondencia de clave con cryptography en directorio temporal. Sin mediciones físicas.
+- GitHub CLI rechazó la credencial y Git falló con Schannel. No se confirmaron las últimas ejecuciones ni publicaciones. Sin Docker ni devkitPPC local. No se generaron artefactos nuevos. Sin cambios en 0.5, respaldos ni componentes de consola.
+- Acceso confirmado desde Windows. Actions 51314910716 terminó correctamente y publicó pan-0.6-browser-51314910716-1 antes de estos cambios.

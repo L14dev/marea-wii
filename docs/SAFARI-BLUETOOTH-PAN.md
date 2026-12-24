@@ -1,30 +1,21 @@
-# Safari + Bluetooth PAN
+# Marea PAN 0.6 browser · experimental
 
-Marea keeps the 0.5 receiver and all existing touch controls. The browser URL is served by the Wii over the phone's Bluetooth PAN address, so gameplay does not need WiFi or Internet.
+La compilación de Actions ofrece control táctil por HTTP. No incluye TLS. No se ha verificado el movimiento en Safari ni el funcionamiento de 0.6 en consola.
 
-## What Safari allows
+## Inicio
 
-`DeviceOrientationEvent` and `DeviceMotionEvent` are available only in a secure context. On iOS Safari, `requestPermission()` must be called from a user gesture; Marea's **Movimiento** button does that for both event types. The page uses orientation for pointer movement, acceleration magnitude for shake detection, **Centrar** for calibration, and the existing sensitivity slider.
+Guarda la carpeta anterior de la SD por separado. Extrae el ZIP en la raíz y abre Marea PAN desde Homebrew Channel. En Ajustes > Bluetooth del iPhone elige Marea PAN, introduce el PIN si lo pide y abre en Safari la dirección completa de la tele. La ruta de seis cifras cambia al reiniciar. RESET sale del receptor.
 
-The receiver accepts both `http://192.168.7.1/######` and `https://192.168.7.1/######`. HTTP remains useful for touch control and PAN diagnostics, but Safari will reject motion sensors there. A private IP is not treated like `localhost`.
+## HTTPS directo en desarrollo
 
-## Why HTTPS is the hard part
+El modo opcional requiere MAREA_TLS=1 y WII_MBEDTLS apuntando a una instalación para Wii con include y lib. El adaptador de lwIP incluido llama a la API de cinco argumentos de mbedtls_pk_parse_key. Falta integrar una biblioteca compatible mantenida, verificar su proveedor de entropía de hardware y probar libfat, memoria y conexión en consola. No usar rand() como fuente TLS.
 
-The Wii's current lightweight HTTP server has no TLS stack or certificate provisioning. A self-signed certificate is not trusted by iOS Safari by default. For sensor access, the certificate chain must be trusted on the phone and the certificate must match the IP address (an IP Subject Alternative Name is required). The phone can then use the HTTPS URL over Bluetooth PAN with no Internet route.
+Para el ensayo privado, ejecuta python tools/provision_tls.py con cryptography instalado en el PC. Genera una raíz individual cuya clave de firma se descarta. Copia solo server.der y key.der a sd:/marea-private/. La clave se guarda sin cifrar. Protege la SD y nunca compartas esa carpeta. El certificado del servidor dura 90 días. Para renovar, genera un conjunto nuevo en otra carpeta y sustituye la raíz anterior.
 
-There are two no-app alternatives:
+Transfiere solo root.cer al iPhone por un canal de confianza. Verifica la huella SHA-256 antes de instalar el perfil y habilitar la confianza según [Apple](https://support.apple.com/es-es/102390). Retira el perfil al terminar. No instales raíces de terceros para esta prueba.
 
-1. Add a small HTTPS reverse proxy on another device reachable through PAN, using a CA certificate that the user explicitly installs and trusts in iOS. This keeps the Wii receiver unchanged, but the proxy device must be running.
-2. Add TLS and a trusted certificate to the Wii receiver. This is a substantial memory/CPU and certificate-management change and is not included in 0.5.
+Comprueba que Safari acepta https://192.168.7.1/ seguido del código sin alertas y que window.isSecureContext es verdadero. Pulsa Movimiento, acepta los permisos y pulsa Centrar apuntando al televisor. Prueba giro, inclinación, agitación, sensibilidad, botones y Nunchuk. Toca el panel para volver al modo táctil. Compara RTT y respuestas/s durante diez minutos. El receptor aún cierra cada conexión HTTP, por lo que queda medir el coste de TLS y estudiar conexiones persistentes.
 
-Installing a CA/certificate profile is not installing an app, but it is still a user-approved iOS configuration change. Without either trusted HTTPS endpoint, Safari cannot provide motion sensors for a private PAN IP. No JavaScript or PWA wrapper can bypass that secure-context rule.
+## Menú original
 
-## Browser test
-
-1. Pair the phone with the Wii and connect Bluetooth PAN.
-2. Open the six-digit Marea URL.
-3. Confirm touch buttons and RTT first.
-4. If the URL is trusted HTTPS, press **Movimiento**, accept both permissions, hold the phone toward the TV, and press **Centrar**.
-5. Test tilt, yaw, shake, button release, reconnect, and leaving Safari.
-
-The web build cannot control the Wii System Menu or arbitrary original games. Those require a separate Wii-side integration and are not changed by browser sensor access.
+El receptor procesa paquetes web dentro de Homebrew. Al salir detiene PAN. El [Wiimote utiliza HID por Bluetooth](https://wiibrew.org/wiki/Wiimote). El flujo PAN actual no ofrece esos informes al menú. Queda investigar un receptor independiente que presente una interfaz HID compatible. Un canal que solo lance la aplicación conserva esta limitación.

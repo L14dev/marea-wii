@@ -7,6 +7,7 @@
 #include <unistd.h>
 #include "hci_transport.h"
 #include "btstack_defines.h"
+#include "version.h"
 
 extern void start_pan(void);
 extern void poll_pan(void);
@@ -112,7 +113,7 @@ int main(void){
  srand((unsigned)gettime());
  snprintf(pin,sizeof pin,"%04u",1000u+rand()%9000u);
  snprintf(route,sizeof route,"/%06u",100000u+rand()%900000u);
- printf("\x1b[2;2HMAREA PAN 0.5-dev   /   Bluetooth experimental\n\n  Iniciando Bluetooth...  RESET para salir.\n");
+ printf("\x1b[2;2HMAREA PAN " MAREA_VERSION "   /   Bluetooth experimental\n\n  Iniciando Bluetooth...  RESET para salir.\n");
  fflush(stdout);
  start_pan();
  u32 last=hal_time_ms()-200;
@@ -124,7 +125,13 @@ int main(void){
   const char *states[]={"Iniciando adaptador","Visible: Marea PAN","Red PAN abierta","Mando web cargado","Datos del mando recibidos","Red cerrada","Error de enlace PAN","Enlace Bluetooth sin PAN"};
   printf("\x1b[4;2H%-32s RX %u    \n",states[stage],rx);
   printf("  Ajustes > Bluetooth > Marea PAN   PIN %s\n",pin);
+#ifdef MAREA_TLS
+  extern int tls_configured;
+  if(tls_configured) printf("  Safari HTTPS (prueba): https://192.168.7.1%s\n",route);
+  else printf("  TLS no disponible. Tactil: http://192.168.7.1%s\n",route);
+#else
   printf("  Safari: http://192.168.7.1%s\n",route);
+#endif
   printf("  Boton RESET de la consola para salir.\n");
   printf("  TX %d  OK %d  CMD %04X  EVT %02X  SCAN %d    \n",txcount,completed,lastop,lastEvt,ready);
   printf("  %-25s  USB %d   %us      \n",phase,fd,(unsigned)(now-opened)/1000);
