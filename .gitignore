@@ -13,3 +13,6 @@ marea-private/
 pan/mbedtls/
 pan/tls_adapter.c
 pan/tls.tar.bz2
+pan/forwarder/target.h
+pan/forwarder/*.elf
+pan/forwarder/boot.dol

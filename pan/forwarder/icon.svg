@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="48" viewBox="0 0 256 96">
+ <defs>
+  <linearGradient id="sea" x2="1" y2="1"><stop stop-color="#124579"/><stop offset="1" stop-color="#051b36"/></linearGradient>
+  <linearGradient id="foam"><stop stop-color="#64f8db"/><stop offset="1" stop-color="#3ed0ff"/></linearGradient>
+ </defs>
+ <rect width="256" height="96" rx="18" fill="url(#sea)"/>
+ <path d="M0 84Q48 55 102 81T256 66V96H0" fill="#33aacc" opacity=".18"/>
+ <g stroke="url(#foam)" stroke-linecap="round" stroke-width="8" fill="none">
+  <path d="M18 45Q32 17 49 34T81 23M18 67Q32 39 49 56T81 45"/>
+ </g>
+ <g font-family="DejaVu Sans,sans-serif" font-weight="bold">
+  <text x="99" y="46" font-size="38" letter-spacing="-2" fill="white">Marea</text>
+  <text x="102" y="72" font-size="15" letter-spacing="3" fill="#79fbe8">ACCESO SD</text>
+ </g>
+</svg>

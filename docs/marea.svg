@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="280" viewBox="0 0 960 280" role="img" aria-label="Marea Wii · Bluetooth PAN · Beta 6">
+ <defs>
+  <linearGradient id="bg" x2="1" y2="1"><stop stop-color="#062041"/><stop offset="1" stop-color="#086594"/></linearGradient>
+  <linearGradient id="wave"><stop stop-color="#5cffe2"/><stop offset="1" stop-color="#5ad6ff"/></linearGradient>
+  <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="10" cy="10" r="1" fill="#89f8ff" opacity=".17"/></pattern>
+ </defs>
+ <rect width="960" height="280" rx="26" fill="url(#bg)"/>
+ <rect width="960" height="280" rx="26" fill="url(#grid)"/>
+ <path d="M0 245 Q180 178 365 233 T694 182 T960 128 V254 Q960 280 934 280H26 Q0 280 0 254" fill="#22a9c5" opacity=".34"/>
+ <path d="M0 255 Q186 206 365 247 T714 206 T960 172 V254 Q960 280 934 280H26 Q0 280 0 254" fill="#35decd" opacity=".38"/>
+ <g stroke="url(#wave)" stroke-linecap="round" stroke-width="17" fill="none"><path d="M78 132Q109 71 148 109T217 85M78 182Q109 121 148 159T217 135"/></g>
+ <g font-family="DejaVu Sans,sans-serif" font-weight="bold" fill="#fff">
+  <text x="265" y="147" font-size="84" letter-spacing="-5">Marea Wii</text>
+  <text x="270" y="185" font-size="18" letter-spacing="5" fill="#8af5ee">BLUETOOTH PAN</text>
+  <rect x="775" y="96" width="120" height="46" rx="23" fill="#8af5ee"/>
+  <text x="835" y="126" font-size="19" text-anchor="middle" fill="#082847">BETA 6</text>
+ </g>
+</svg>

@@ -14,7 +14,7 @@ installer = Path(__file__).name == "Preparar-HTTPS.py"
 base = Path(__file__).resolve().parent if installer else Path.cwd()
 out = base / "marea-private"
 if installer:
-    if not (base / "apps/marea-pan-beta5/boot.dol").is_file():
+    if not (base / "apps/marea-pan-beta6/boot.dol").is_file():
         sys.exit("Extrae el ZIP completo en la raiz de la SD antes de ejecutar.")
     if out.exists():
         if out.is_symlink() or not all((out/f).is_file() for f in ("server.der","key.der")):

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<app version="1">
+ <name>Marea · Acceso SD</name>
+ <coder>Marea</coder>
+ <version>1.0-beta.6</version>
+ <short_description>Inicio experimental desde la SD</short_description>
+ <long_description>Comprueba el DOL de Marea PAN 1.0 Beta 6 antes de iniciarlo. Requiere apps/marea-pan-beta6/boot.dol en la SD. No instala canales.</long_description>
+</app>
