@@ -53,5 +53,6 @@ static inline int nav_input(Navigator *n,unsigned mask,uint32_t now){
 }
 void launcher_init(void);
 uint64_t launcher_target(void);
+uint32_t neighbor_code(int direction);
 int launcher_run(void);
 #endif

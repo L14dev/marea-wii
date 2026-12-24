@@ -48,8 +48,8 @@ int fs_open_custom(struct fs_file *f,const char *url){
  char *out=malloc(320);if(!out)return 0;
  char body[144];
  uint64_t id=nav.state?launcher_target():0;
- int len=snprintf(body,sizeof body,"[%d,%d,%d,%d,%u,%u,%u,%u,%u,%u]",x,y,goal,points,
-   nav.state,nav.index,nav.count,(unsigned)(id>>32),(unsigned)id,nav.progress);
+ int len=snprintf(body,sizeof body,"[%d,%d,%d,%d,%u,%u,%u,%u,%u,%u,%u,%u]",x,y,goal,points,
+   nav.state,nav.index,nav.count,(unsigned)(id>>32),(unsigned)id,nav.progress,(unsigned)neighbor_code(-1),(unsigned)neighbor_code(1));
  snprintf(out,320,"HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nCache-Control: no-store\r\nContent-Length: %d\r\n\r\n%s",len,body);
  serve(f,out);f->flags|=FS_FILE_FLAGS_HEADER_PERSISTENT;f->pextension=out;return 1;
 }

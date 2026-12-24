@@ -100,7 +100,11 @@ async function test(){
  assert.match(el('info').textContent,/FPS/);
  ctx.fetch=async()=>({ok:true,json:async()=>[4,2,15,0,1,1,2,65537,0x4c554c5a,0]});
  await run('send()');
- assert.match(el('target').textContent,/LULZ/);
+ assert.match(el('channelCode').textContent,/LULZ/);
+ assert.equal(el('target').textContent,'Homebrew Channel');
+ run('showChannels([0,0,0,0,1,1,3,65537,0x41424344,0,0,0x48414341])');
+ assert.equal(el('target').textContent,'Canal ABCD');
+ assert.match(el('nextTile').textContent,/HACA/);
  run('showChannels([0,0,0,0,3,0,2,1,2,60])');
  assert.equal(el('hold').value,60);
  run('showChannels([0,0,0,0,0,0,2,0,0,0])');
@@ -114,6 +118,12 @@ async function test(){
  assert.equal(run('axis(1,0)[0]'),1);
  run('selectProfile(1)');
  assert.equal(run('packet()'),'0/500/500/0/0/0/0/1');
+ const store=new Map();
+ ctx.localStorage={getItem:k=>store.get(k),setItem:(k,v)=>store.set(k,v)};
+ run("selectProfile(2);dead=.25;$('theme').value='day';savePrefs();selectProfile(0);dead=0;restorePrefs()");
+ assert.equal(run('profile'),2);
+ assert.equal(run('dead'),.25);
+ assert.equal(el('theme').value,'day');
  const menu=vm.createContext({
    ...ctx,document:{...ctx.document,hidden:false},location:{protocol:'http:',pathname:'/'+ 'a'.repeat(32)},
    Option:class {},window:{},setInterval(){},addEventListener(){}

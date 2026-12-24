@@ -25,6 +25,11 @@ uint64_t launcher_target(void){
     if(!nav.index)return menu;
     return nav.index<=nav.count?titles[nav.index-1]:0;
 }
+uint32_t neighbor_code(int direction){
+    if(nav.state!=BROWSE || !nav.count)return 0;
+    unsigned i=direction<0?(nav.index?nav.index-1:nav.count):(nav.index+1)%(nav.count+1);
+    return i?(uint32_t)titles[i-1]:0;
+}
 int launcher_run(void){
     u64 id=launcher_target();
     if(nav.state!=LEAVING || (id!=menu && !channel_allowed(id)) || !ticket_ok(id))return -1;

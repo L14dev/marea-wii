@@ -48,6 +48,10 @@ jobs:
           docker run --rm -v "$PWD:/src" -w /src devkitpro/devkitppc:latest bash forwarder/build.sh
       - name: Validate and package
         run: python3 tools/validate_package.py
+      - name: Emulate PowerPC transfer and verify DOL layout
+        run: |
+          python3 -m pip install unicorn==2.1.4
+          python3 tools/test_forwarder.py "dist/$MAREA_PACKAGE"
       - uses: actions/upload-artifact@v6
         with:
           name: Marea-PAN-10-beta6
