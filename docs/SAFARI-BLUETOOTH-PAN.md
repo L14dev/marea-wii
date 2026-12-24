@@ -1,21 +1,21 @@
-# Marea PAN 1.0 beta 1 · experimental
+# Marea PAN 1.0 beta 2 · HTTPS en Wii
 
-La compilación de Actions ofrece control táctil por HTTP. No incluye TLS. No se ha verificado el movimiento en Safari ni el funcionamiento de la beta en consola.
+Esta beta experimental incluye un servidor HTTPS directo en el puerto 443 y mantiene HTTP en el 80 para control táctil. Usa Bluetooth PAN local. La prueba en PC con Mbed TLS y OpenSSL comprueba la negociación TLS 1.2, la identidad de 192.168.7.1 y el intercambio HTTP. Quedan por probar la pila de red en la Wii y los sensores de un iPhone físico.
 
-## Inicio
+## Preparación privada
 
-Guarda la carpeta anterior de la SD por separado. Extrae el ZIP en la raíz y abre Marea PAN desde Homebrew Channel. En Ajustes > Bluetooth del iPhone elige Marea PAN, introduce el PIN si lo pide y abre en Safari la dirección completa de la tele. La ruta de seis cifras cambia al reiniciar. RESET sale del receptor.
+1. Extrae el ZIP público en la raíz de la SD. El ejecutable queda en `apps/marea-pan-https/boot.dol`.
+2. En un PC con Python 3 y el paquete `cryptography`, ejecuta `python tools/provision_tls.py` desde la rama `beta/https`, en un directorio privado. El script crea `marea-private` y muestra la huella SHA-256 de la raíz. No sobrescribe configuraciones anteriores.
+3. Reserva `root.cer` para el iPhone. Traslada la carpeta `marea-private` con `key.der`, `server.der` y los 128 archivos `rNNN.bin` a la raíz de la SD. La tarjeta debe permitir escritura. Protege la clave y la tarjeta. No compartas ni restaures copias de estos archivos. Cada inicialización del generador de Mbed TLS consume datos aleatorios de un solo uso generados en el PC. Sin ellos no arranca TLS.
+4. Si decides confiar en esta raíz privada, transfiere únicamente `root.cer` al iPhone por un canal de confianza. Verifica su huella antes de instalar el perfil y [activar la confianza según Apple](https://support.apple.com/es-es/102390). No instales certificados de desconocidos. La raíz privada de firma se descarta al terminar el script. Retira el perfil después del ensayo. El certificado del servidor dura 90 días. Al caducar o agotarse los archivos, genera otro conjunto y reemplaza el perfil.
 
-## HTTPS directo en desarrollo
+## Ensayo en consola
 
-El modo opcional requiere MAREA_TLS=1 y WII_MBEDTLS apuntando a una instalación para Wii con include y lib. El adaptador de lwIP incluido llama a la API de cinco argumentos de mbedtls_pk_parse_key. Falta integrar una biblioteca compatible mantenida, verificar su proveedor de entropía de hardware y probar libfat, memoria y conexión en consola. No usar rand() como fuente TLS.
+1. Abre Marea PAN 1.0-beta.2 desde Homebrew Channel. Empareja el iPhone por Bluetooth PAN y abre la URL HTTPS completa de la televisión. La URL indica que se cargó la configuración. Solo Safari confirma la conexión. Si aparece una alerta de certificado, detente y revisa la confianza, el reloj y la IP.
+2. Comprueba el control táctil y las respuestas de la Wii. En Ajustes elige Giroscopio experimental, vuelve al mando y pulsa Movimiento. Safari [requiere interacción para pedir acceso](https://developer.mozilla.org/en-US/docs/Web/API/DeviceMotionEvent/requestPermission_static).
+3. Acepta el permiso, pulsa Centrar y mueve el teléfono. Verifica los Hz del sensor, el puntero de la televisión, el botón A y la agitación. Repite con Orientación. El indicador de Hz cuenta eventos recibidos en Safari. El RTT mide una ida y vuelta por la red.
+4. Si falla HTTPS, usa la misma dirección con http para el modo táctil. No hay redirección automática. El menú y los juegos originales quedan fuera de esta prueba.
 
-Para el ensayo privado, ejecuta python tools/provision_tls.py con cryptography instalado en el PC. Genera una raíz individual cuya clave de firma se descarta. Copia solo server.der y key.der a sd:/marea-private/. La clave se guarda sin cifrar. Protege la SD y nunca compartas esa carpeta. El certificado del servidor dura 90 días. Para renovar, genera un conjunto nuevo en otra carpeta y sustituye la raíz anterior.
+## Compilación
 
-Transfiere solo root.cer al iPhone por un canal de confianza. Verifica la huella SHA-256 antes de instalar el perfil y habilitar la confianza según [Apple](https://support.apple.com/es-es/102390). Retira el perfil al terminar. No instales raíces de terceros para esta prueba.
-
-Comprueba que Safari acepta https://192.168.7.1/ seguido del código sin alertas y que window.isSecureContext es verdadero. Pulsa Movimiento, acepta los permisos y pulsa Centrar apuntando al televisor. Prueba giro, inclinación, agitación, sensibilidad, botones y Nunchuk. Toca el panel para volver al modo táctil. Compara RTT y respuestas/s durante diez minutos. El receptor permite reutilizar la conexión de control si el navegador solicita keep-alive. Falta medir su efecto en Wii.
-
-## Menú original
-
-El receptor procesa paquetes web dentro de Homebrew. Al salir detiene PAN. El [Wiimote utiliza HID por Bluetooth](https://wiibrew.org/wiki/Wiimote). El flujo PAN actual no ofrece esos informes al menú. Queda investigar un receptor independiente que presente una interfaz HID compatible. Un canal que solo lance la aplicación conserva esta limitación.
+La receta está en `.github/workflows/https.yml`. Usa BTstack v1.6.2 y Mbed TLS 3.6.8 con archivo verificado por SHA-256. Ejecuta las simulaciones JavaScript, pruebas de certificados, servidor de prueba nativo y compilación cruzada devkitPPC con MAREA_TLS=1. El paquete público contiene solo binario, icono, metadatos y licencias.

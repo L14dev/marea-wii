@@ -9,12 +9,24 @@ Usa tu iPhone como mando táctil en **Marea PAN**, una aplicación homebrew para
 | Versión | Estado | Descarga |
 | --- | --- | --- |
 | **0.5 dev** | Probada en una Wii real. Recomendada para empezar. | [ZIP para SD](https://github.com/L14dev/marea-wii/releases/download/pan-0.5-dev/Marea-PAN-0.5-dev-SD.zip) |
+| **1.0 beta 2 HTTPS** | Prueba de movimiento en Safari. Requiere preparar certificados individuales. | [Descarga y configuración](https://github.com/L14dev/marea-wii/releases/tag/pan-1.0-beta.2-51568765788-1) |
 | **1.0 beta 1** | Nueva versión de prueba. Se instala por separado y conserva la 0.5. | [ZIP para SD](https://github.com/L14dev/marea-wii/releases/download/pan-1.0-beta.1-51567320368-1/Marea-PAN-1.0-beta.1-SD.zip) |
 | **0.6 browser** | Experimental. Compilación y paquete verificados. Pendiente de prueba en consola. | [ZIP para SD](https://github.com/L14dev/marea-wii/releases/download/pan-0.6-browser-51565893106-1/Marea-PAN-0.6-browser-SD.zip) |
 
 Todas las versiones incluyen panel táctil, botones, cruceta y Nunchuk virtual. El mando funciona dentro de Marea. Al salir se cierra la conexión. El menú de Wii y los juegos comerciales todavía necesitan su propio mando.
 
-## Marea PAN 1.0 beta 1
+## Marea PAN 1.0 beta 2 · HTTPS directo en Wii
+
+El receptor sirve el mando por HTTPS en la red Bluetooth PAN. La beta 2 muestra los Hz de los eventos del sensor y conserva el modo táctil. El ZIP público requiere preparación privada en el PC. [Sigue la guía de instalación de HTTPS](https://github.com/L14dev/marea-wii/blob/beta/https/docs/SAFARI-BLUETOOTH-PAN.md) antes de usarlo.
+
+| Prueba | Resultado |
+| --- | --- |
+| [Compilación para Wii y validación del paquete](https://github.com/L14dev/marea-wii/actions/runs/51568765788) | Superada |
+| Negociación TLS 1.2 entre Mbed TLS y OpenSSL en Linux | Superada |
+| Orientación, velocidad de giro y recentrado | Simulación superada |
+| HTTPS por PAN y movimiento en iPhone y Wii físicos | Pendiente |
+
+## Marea PAN 1.0 beta 1 (HTTP)
 
 La beta guarda la posición del puntero y del Nunchuk en el momento de pulsar cada botón. Si mueves el dedo mientras esperas una respuesta de la Wii, la pulsación conserva su destino original. El receptor también permite reutilizar la conexión HTTP. Falta medir la latencia en consola.
 
@@ -31,12 +43,12 @@ La beta guarda la posición del puntero y del Nunchuk en el momento de pulsar ca
 | Menú original y juegos | ⏳ Pendiente |
 | Prueba de 1.0 beta 1 en Wii real | ⏳ Pendiente |
 
-## Cómo empezar
+## Cómo empezar con las versiones HTTP
 
 Necesitas una Wii con Homebrew Channel, una tarjeta SD y un iPhone con Bluetooth y Safari.
 
 1. Descarga el ZIP de la versión elegida. Si ya tienes Marea, guarda una copia de la carpeta `apps/marea-pan` antes de cambiar de versión.
-2. Extrae el ZIP en la raíz de la SD. Para la beta comprueba que exista `apps/marea-pan-beta/boot.dol`. Las versiones anteriores usan `apps/marea-pan/boot.dol`.
+2. Extrae el ZIP en la raíz de la SD. Para la beta 1 comprueba que exista `apps/marea-pan-beta/boot.dol`. Las versiones anteriores usan `apps/marea-pan/boot.dol`.
 3. Inserta la SD en la Wii y elige **Marea PAN 1.0-beta.1** o tu versión anterior en Homebrew Channel.
 4. En el iPhone, abre **Ajustes → Bluetooth**, selecciona **Marea PAN** e introduce el PIN de la televisión si se solicita.
 5. Cuando se abra la red PAN, escribe en Safari la dirección completa de la televisión, incluidos los seis dígitos finales. Desliza el dedo por el panel para mover el puntero.
@@ -45,7 +57,7 @@ Pulsa **RESET** en la consola para salir. Si reinicias Marea, vuelve a escribir 
 
 ## ¿Puedo apuntar moviendo el iPhone?
 
-Todavía no en estas descargas. El mando se sirve por HTTP y Safari requiere un contexto seguro para acceder a los sensores. La beta incorpora un modo experimental que usa la velocidad de giro y permite recentrar el puntero. Solo se ha probado con datos simulados. En Safari usa el panel táctil hasta que esté disponible HTTPS de confianza.
+La beta 2 permite ensayarlo desde una dirección HTTPS de confianza. En Safari pulsa Movimiento y acepta los permisos. Busca el indicador de Hz y comprueba la respuesta en la televisión. La beta 1 y las versiones anteriores sirven HTTP y solo admiten el control táctil en Safari.
 
 ## Código y desarrollo
 
@@ -53,7 +65,7 @@ La rama principal conserva los archivos originales. Para consultar o compilar la
 
 - [Código de Marea PAN 0.5](https://github.com/L14dev/marea-wii/tree/develop/pan-0.5)
 - [Desarrollo de Safari y Bluetooth PAN 0.6](https://github.com/L14dev/marea-wii/tree/browser/0.6-safari)
-- [Guía técnica de HTTPS y pruebas](https://github.com/L14dev/marea-wii/blob/beta/1.0/docs/SAFARI-BLUETOOTH-PAN.md)
+- [Guía técnica de HTTPS y pruebas](https://github.com/L14dev/marea-wii/blob/beta/https/docs/SAFARI-BLUETOOTH-PAN.md)
 - [Compilación y validación de 0.6 en GitHub Actions](https://github.com/L14dev/marea-wii/actions/runs/51565893106)
 
 Marea utiliza [BTstack](https://github.com/bluekitchen/btstack) y lwIP. Consulta los avisos y condiciones de uso en `LICENCIAS-Marea-PAN.txt`, incluido en el paquete para SD.
