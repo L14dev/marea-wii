@@ -51,7 +51,7 @@ header,footer{grid-column:span 2}nav{grid-column:1;grid-row:2}section{grid-colum
 </div>
 <footer><span id="led">● ○ ○ ○</span><span id="read">B reinicia</span><button id="shake">Agitar</button></footer>
 </main>
-<dialog id="settings"><h2>Marea 1.0 beta 1</h2><p id="about">Modo de práctica en este dispositivo. La web no se empareja por Bluetooth con una Wii. Para la prueba Bluetooth PAN, abre la dirección que muestra Marea en Homebrew.</p>
+<dialog id="settings"><h2>Marea 1.0 beta 2 · HTTPS</h2><p id="about">Modo de práctica en este dispositivo. La web no se empareja por Bluetooth con una Wii. Para la prueba Bluetooth PAN, abre la dirección que muestra Marea en Homebrew.</p>
 <p>Desliza sobre la cuadrícula o usa la cruceta para apuntar. A recoge la estrella y B reinicia. Con Movimiento, sujeta el móvil de frente y pulsa Centrar. Agitar cambia la posición del objetivo.</p>
 <button id="audio">Sonido · Sí</button><button id="buzz">Vibración</button><button id="full">Pantalla completa</button><button id="sleep">Pausar mando</button>
 <p><label>Movimiento <select id="mode"><option value="orientation">Orientación</option><option value="gyro">Giroscopio experimental</option></select></label></p>
@@ -109,23 +109,49 @@ for(const b of [...document.querySelectorAll('button[data-k]'),$('pad'),$('stick
  b.onpointerup=b.onpointercancel=b.onlostpointercapture=release
 }
 function reset(){held.clear();dx=dy=0;$('knob').style.transform='none';queue=[];update()}
-onblur=reset;document.onvisibilitychange=reset;oncontextmenu=e=>e.preventDefault();
+onblur=reset;document.onvisibilitychange=()=>{reset();if(document.hidden&&enabled)stop()};oncontextmenu=e=>e.preventDefault();
 $('nun').onclick=()=>{reset();$('nun').classList.toggle('chosen',$('main').classList.toggle('nun'))};
 $('center').onclick=()=>{gyroTime=null;base=latest;x=y=.5;display()};
 function shake(){if(paused||$('settings').open)return;held.set('shake',8192);update();setTimeout(()=>{held.delete('shake');update()},130)}
 $('shake').onclick=shake;
-let sensorTimer,gyroTime=null;
+let sensorTimer,gyroTime=null,streamStarted=0,sampleCount=0;
+function watchSensor(){
+ clearTimeout(sensorTimer);
+ sensorTimer=setTimeout(()=>{
+   if(!enabled)return;
+   stop();
+   $('sensor').textContent='Sin datos del sensor · Usa el panel táctil'
+ },3000)
+}
+function sample(label){
+ const now=performance.now();
+ if(!sampleCount){
+   streamStarted=now;
+   $('sensor').textContent=label+' · Datos recibidos';
+ }
+ sampleCount++;
+ if(now-streamStarted>=1000){
+   $('sensor').textContent=label+' · '+Math.round(1000*(sampleCount-1)/(now-streamStarted))+' Hz · Centrar';
+   sampleCount=1;streamStarted=now;
+ }
+ watchSensor()
+}
 const gyroMode=()=>$('mode').value==='gyro';
 $('mode').onchange=stop;
 function stop(){clearTimeout(sensorTimer);gyroTime=null;enabled=false;base=latest=null;$('motion').classList.remove('chosen');$('sensor').textContent='Control táctil'}
 $('motion').onclick=async()=>{
  if(enabled)return stop();
  try{
- if(!window.isSecureContext||!window.DeviceOrientationEvent||!window.DeviceMotionEvent)throw Error('secure-context');
- let perms=await Promise.all([window.DeviceOrientationEvent,window.DeviceMotionEvent].map(c=>c?.requestPermission?c.requestPermission():'granted'));
+ if(!window.isSecureContext)throw Error('secure-context');
+ const sensors=gyroMode()?[window.DeviceMotionEvent]:[window.DeviceOrientationEvent,window.DeviceMotionEvent].filter(Boolean);
+ if(!sensors[0]||(!gyroMode()&&!window.DeviceOrientationEvent)){
+   $('sensor').textContent='Sensor no disponible · Cambia el modo en Ajustes';
+   return
+ }
+ let perms=await Promise.all(sensors.map(c=>c?.requestPermission?c.requestPermission():'granted'));
  if(perms.some(p=>p!=='granted'))throw Error();
  enabled=true;$('motion').classList.add('chosen');$('sensor').textContent='Esperando al sensor…';
- sensorTimer=setTimeout(()=>{if(enabled&&!latest){stop();$('sensor').textContent='Sin datos del sensor · Usa el panel táctil'}},3000)
+ sampleCount=0;watchSensor()
  }catch(error){stop();$('sensor').textContent=error.message==='secure-context'?'Movimiento requiere HTTPS de confianza. Usa el táctil.':'Permiso denegado. Pulsa Movimiento y permite el acceso.'}
 };
 addEventListener('deviceorientation',e=>{
@@ -137,7 +163,7 @@ addEventListener('deviceorientation',e=>{
  const yaw=((latest[2]-base[2]+540)%360)-180;
  let a=angle*Math.PI/180,u=-yaw/(65/sensitivity),v=(((latest[1]-base[1]+540)%360)-180)/(65/sensitivity);
  x=clamp(.5+u*Math.cos(a)+v*Math.sin(a));y=clamp(.5+v*Math.cos(a)-u*Math.sin(a));
- $('sensor').textContent='Inclinación '+Math.round(e.gamma)+'°  /  '+Math.round(e.beta)+'°';display()
+ sample('Orientación');display()
 });
 addEventListener('devicemotion',e=>{
  if(!enabled||paused||document.hidden||$('settings').open){gyroTime=null;return}
@@ -154,7 +180,7 @@ addEventListener('devicemotion',e=>{
      y=clamp(y+v*Math.cos(angle)-u*Math.sin(angle));
      display()
    }
-   $('sensor').textContent='Giroscopio · Centrar corrige la deriva'
+   sample('Giroscopio')
  }
  let a=e.acceleration;if(enabled&&a&&Math.hypot(a.x,a.y,a.z)>16&&Date.now()-lastShake>650){lastShake=Date.now();shake()}});
 function packet(mask=m){return [mask,Math.round(x*1000),Math.round(y*1000),Math.round(dx*100),Math.round(dy*100)].join('/')}
@@ -168,7 +194,7 @@ async function send(urgent=false){
  }catch{queue=[];$('status').textContent='Sin respuesta'}
  finally{clearTimeout(timer);busy=false;if(queue.length)send(true)}
 }
-if(remote){$('status').textContent='Buscando Wii…';$('about').textContent='Bluetooth PAN sin Wi-Fi. El control táctil funciona por HTTP. Safari requiere HTTPS de confianza para los sensores.'}
+if(remote){$('sensor').textContent=window.isSecureContext?'HTTPS · Pulsa Movimiento':'HTTP · Solo táctil';$('status').textContent='Buscando Wii…';$('about').textContent='Bluetooth PAN sin Wi-Fi. El control táctil funciona por HTTP. Safari requiere HTTPS de confianza para los sensores.'}
 setInterval(()=>{if(!paused&&(dx||dy||(m&15)))move(.035);if(remote)send()},1000/60);
 $('options').onclick=()=>{reset();$('settings').showModal()};
 $('close').onclick=()=>$('settings').close();

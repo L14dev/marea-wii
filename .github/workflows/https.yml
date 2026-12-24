@@ -28,6 +28,16 @@ jobs:
           mkdir mbedtls
           tar -xf tls.tar.bz2 --strip-components=1 -C mbedtls
           python3 prepare_tls.py
+      - name: Test Mbed TLS with a verified OpenSSL client
+        run: |
+          python3 -m pip install cryptography
+          python3 tools/test_tls.py
+          cp -r pan/mbedtls "$RUNNER_TEMP/host"
+          host="$RUNNER_TEMP/host"
+          cp pan/marea_mbedtls.h "$host/include/mbedtls/mbedtls_config.h"
+          make -s -C "$host/library" -j4 libmbedtls.a libmbedx509.a libmbedcrypto.a
+          cc -I"$host/include" tools/test_server.c pan/sd_entropy.c -L"$host/library" -lmbedtls -lmbedx509 -lmbedcrypto -o "$RUNNER_TEMP/server"
+          python3 tools/test_server.py "$RUNNER_TEMP/server"
       - run: docker run --rm -e MAREA_TLS=1 -v "$PWD/pan:/src" -w /src devkitpro/devkitppc:latest bash build.sh
       - name: Validate and package
         run: python3 tools/validate_package.py

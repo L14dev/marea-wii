@@ -1,6 +1,6 @@
 from pathlib import Path as P
 import os
-version=os.environ.get('MAREA_VERSION','1.0-beta.1')
+version=os.environ.get('MAREA_VERSION','1.0-beta.2')
 P('version.h').write_text(f'#define MAREA_VERSION "{version}"\n')
 P('lwipopts.h').write_text('''#include <sys/types.h>
 #undef BYTE_ORDER
@@ -51,7 +51,7 @@ out.mkdir(parents=True,exist_ok=True)
 (out/'meta.xml').write_text(f'''<?xml version="1.0" encoding="UTF-8"?>
 <app version="1"><name>Marea PAN {version}</name><coder>Marea</coder><version>{version}</version>
 <short_description>Prueba de Bluetooth sin Wi-Fi</short_description>
-<long_description>Control tactil experimental por Bluetooth PAN sin Wi-Fi. Abre en Safari la URL de la tele. Movimiento requiere HTTPS de confianza. Solo Homebrew. RESET para salir.</long_description></app>''')
+<long_description>HTTPS experimental por Bluetooth PAN. Requiere certificados individuales en la SD y confianza en el iPhone. HTTP disponible para control tactil. Solo Homebrew. RESET para salir.</long_description></app>''')
 licenses=[P('bt/LICENSE'),P('bt/3rd-party/lwip/core/COPYING'),P('bt/3rd-party/lwip/dhcp-server/dhserver.c'),P('bt/example/pan_lwip_http_server.c')]
 P('SD/LICENCIAS-Marea-PAN.txt').write_text('Marea PAN - uso personal no comercial. BTstack v1.6.2 y lwIP.\n'+
  '\n'.join(str(p)+'\n'+(p.read_text(errors='replace').split('*/')[0]+'*/' if p.suffix=='.c' else p.read_text(errors='replace')) for p in licenses if p.exists()))

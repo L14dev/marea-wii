@@ -17,7 +17,7 @@ if [[ ${MAREA_TLS:-0} == 1 ]]; then
   make -s -C mbedtls/library -j4 libmbedtls.a libmbedx509.a libmbedcrypto.a CC=powerpc-eabi-gcc AR=powerpc-eabi-ar CFLAGS="-mrvl -mcpu=750 -meabi -mhard-float -O2 -ffunction-sections -fdata-sections"
   CC+=" -DMAREA_TLS"
   INC+=" -I$WII_MBEDTLS/include -Imbedtls/library -I$L/apps/altcp_tls -I$LIB/include"
-  EXTRA=(tls.c tls_adapter.c "$L"/apps/altcp_tls/altcp_tls_mbedtls_mem.c)
+  EXTRA=(tls.c sd_entropy.c tls_adapter.c "$L"/apps/altcp_tls/altcp_tls_mbedtls_mem.c)
   LIBS=(-L"$WII_MBEDTLS/library" -lmbedtls -lmbedx509 -lmbedcrypto -lfat)
 fi
 $CC -I$B -I. -I$LIB/include -c wii.c -o wii.o
