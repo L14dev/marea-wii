@@ -12,11 +12,13 @@ LIB=$DEVKITPRO/libogc
 EXTRA=()
 LIBS=()
 if [[ ${MAREA_TLS:-0} == 1 ]]; then
-  : "${WII_MBEDTLS:?Specify a Wii port with hardware entropy}"
+  WII_MBEDTLS=mbedtls
+  cp marea_mbedtls.h mbedtls/include/mbedtls/mbedtls_config.h
+  make -s -C mbedtls/library -j4 libmbedtls.a libmbedx509.a libmbedcrypto.a CC=powerpc-eabi-gcc AR=powerpc-eabi-ar CFLAGS="-mrvl -mcpu=750 -meabi -mhard-float -O2 -ffunction-sections -fdata-sections"
   CC+=" -DMAREA_TLS"
-  INC+=" -I$WII_MBEDTLS/include -I$LIB/include"
-  EXTRA=(tls.c "$L"/apps/altcp_tls/*.c)
-  LIBS=(-L"$WII_MBEDTLS/lib" -lmbedtls -lmbedx509 -lmbedcrypto -lfat)
+  INC+=" -I$WII_MBEDTLS/include -Imbedtls/library -I$L/apps/altcp_tls -I$LIB/include"
+  EXTRA=(tls.c tls_adapter.c "$L"/apps/altcp_tls/altcp_tls_mbedtls_mem.c)
+  LIBS=(-L"$WII_MBEDTLS/library" -lmbedtls -lmbedx509 -lmbedcrypto -lfat)
 fi
 $CC -I$B -I. -I$LIB/include -c wii.c -o wii.o
 $CC $INC -Wl,--gc-sections wii.o pan.c service.c $S "${SRC[@]}" "${NET[@]}" "${EXTRA[@]}" "${LIBS[@]}" -L$LIB/lib/wii -logc -lm -o pan.elf

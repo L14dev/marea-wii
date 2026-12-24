@@ -10,3 +10,6 @@ dist/
 respaldo/
 pan/version.h
 marea-private/
+pan/mbedtls/
+pan/tls_adapter.c
+pan/tls.tar.bz2

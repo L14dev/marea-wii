@@ -25,9 +25,14 @@ P('lwipopts.h').write_text('''#include <sys/types.h>
 #define LWIP_IP_ACCEPT_UDP_PORT(port) ((port) == PP_HTONS(67))
 #define TCP_MSS 536
 #define TCP_SND_BUF (4*TCP_MSS)
+#ifdef MAREA_TLS
+#define TCP_WND (34*TCP_MSS)
+#define PBUF_POOL_SIZE 56
+#else
 #define TCP_WND (6*TCP_MSS)
-#define PBUF_POOL_BUFSIZE 1664
 #define PBUF_POOL_SIZE 20
+#endif
+#define PBUF_POOL_BUFSIZE 1664
 #define LWIP_HTTPD_MAX_REQ_LENGTH 2048
 #define LWIP_HTTPD_REQ_QUEUELEN 8
 #define LWIP_PROVIDE_ERRNO 0

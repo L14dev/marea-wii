@@ -1,4 +1,5 @@
 """Run privately on a PC with Python and cryptography. Never include these files in a release."""
+import secrets
 from datetime import datetime, timedelta, timezone
 from ipaddress import ip_address
 from pathlib import Path
@@ -34,4 +35,6 @@ ca = issue(root, True)
 (out / "root.cer").write_bytes(ca.public_bytes(ser.Encoding.DER))
 (out / "server.der").write_bytes(issue(server, False).public_bytes(ser.Encoding.DER))
 (out / "key.der").write_bytes(server.private_bytes(ser.Encoding.DER, ser.PrivateFormat.TraditionalOpenSSL, ser.NoEncryption()))
+for i in range(128):
+    (out / f"r{i:03d}.bin").write_bytes(secrets.token_bytes(64))
 print("SHA256 root.cer", ca.fingerprint(hashes.SHA256()).hex(":"))

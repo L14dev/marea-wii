@@ -126,9 +126,9 @@ int main(void){
   printf("\x1b[4;2H%-32s RX %u    \n",states[stage],rx);
   printf("  Ajustes > Bluetooth > Marea PAN   PIN %s\n",pin);
 #ifdef MAREA_TLS
-  extern int tls_configured;
+  extern int tls_configured; extern const char *tls_status;
   if(tls_configured) printf("  Safari HTTPS (prueba): https://192.168.7.1%s\n",route);
-  else printf("  TLS no disponible. Tactil: http://192.168.7.1%s\n",route);
+  else printf("  TLS (%s). Tactil: http://192.168.7.1%s\n",tls_status,route);
 #else
   printf("  Safari: http://192.168.7.1%s\n",route);
 #endif
