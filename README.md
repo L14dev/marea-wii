@@ -1,0 +1,41 @@
+# Marea Wii
+
+Usa tu iPhone como mando táctil en **Marea PAN**, una aplicación homebrew para Wii. La consola crea una red local por Bluetooth PAN y sirve el mando directamente a Safari. Una vez instalado, puedes jugar sin Wi-Fi, sin Internet y sin instalar una app en el teléfono.
+
+**[Descargar Marea PAN 0.5 para la SD](https://github.com/L14dev/marea-wii/releases/download/pan-0.5-dev/Marea-PAN-0.5-dev-SD.zip)** · [Todas las versiones](https://github.com/L14dev/marea-wii/releases)
+
+## ¿Qué versión elijo?
+
+| Versión | Estado | Descarga |
+| --- | --- | --- |
+| **0.5 dev** | Probada en una Wii real. Recomendada para empezar. | [ZIP para SD](https://github.com/L14dev/marea-wii/releases/download/pan-0.5-dev/Marea-PAN-0.5-dev-SD.zip) |
+| **0.6 browser** | Experimental. Compilación y paquete verificados. Pendiente de prueba en consola. | [ZIP para SD](https://github.com/L14dev/marea-wii/releases/download/pan-0.6-browser-51565893106-1/Marea-PAN-0.6-browser-SD.zip) |
+
+Las dos versiones incluyen panel táctil, botones, cruceta y Nunchuk virtual. El mando funciona dentro de Marea. Al salir se cierra la conexión. El menú de Wii y los juegos comerciales todavía necesitan su propio mando.
+
+## Cómo empezar
+
+Necesitas una Wii con Homebrew Channel, una tarjeta SD y un iPhone con Bluetooth y Safari.
+
+1. Descarga el ZIP de la versión elegida. Si ya tienes Marea, guarda una copia de la carpeta `apps/marea-pan` antes de cambiar de versión.
+2. Extrae el ZIP en la raíz de la SD. Comprueba que exista `apps/marea-pan/boot.dol`.
+3. Inserta la SD en la Wii y abre **Marea PAN** desde Homebrew Channel.
+4. En el iPhone, abre **Ajustes → Bluetooth**, selecciona **Marea PAN** e introduce el PIN de la televisión si se solicita.
+5. Cuando se abra la red PAN, escribe en Safari la dirección completa de la televisión, incluidos los seis dígitos finales. Desliza el dedo por el panel para mover el puntero.
+
+Pulsa **RESET** en la consola para salir. Si reinicias Marea, vuelve a escribir la dirección que aparece en pantalla. El código cambia en cada sesión.
+
+## ¿Puedo apuntar moviendo el iPhone?
+
+Todavía no en estas descargas. El mando se sirve por HTTP y Safari requiere un contexto seguro para acceder a los sensores. La rama 0.6 incluye pruebas con datos simulados y trabajo experimental para ofrecer HTTPS directamente desde la Wii.
+
+## Código y desarrollo
+
+La rama principal conserva los archivos originales. Para consultar o compilar las versiones recientes, elige la rama correspondiente.
+
+- [Código de Marea PAN 0.5](https://github.com/L14dev/marea-wii/tree/develop/pan-0.5)
+- [Desarrollo de Safari y Bluetooth PAN 0.6](https://github.com/L14dev/marea-wii/tree/browser/0.6-safari)
+- [Guía técnica de HTTPS y pruebas](https://github.com/L14dev/marea-wii/blob/browser/0.6-safari/docs/SAFARI-BLUETOOTH-PAN.md)
+- [Compilación y validación de 0.6 en GitHub Actions](https://github.com/L14dev/marea-wii/actions/runs/51565893106)
+
+Marea utiliza [BTstack](https://github.com/bluekitchen/btstack) y lwIP. Consulta los avisos y condiciones de uso en `LICENCIAS-Marea-PAN.txt`, incluido en el paquete para SD.
