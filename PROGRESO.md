@@ -97,3 +97,4 @@ Desarrollo detenido por petición del propietario. No publicar ni continuar hast
 - GitHub CLI rechazó la credencial y Git falló con Schannel. No se confirmaron las últimas ejecuciones ni publicaciones. Sin Docker ni devkitPPC local. No se generaron artefactos nuevos. Sin cambios en 0.5, respaldos ni componentes de consola.
 - Acceso confirmado desde Windows. Actions 51314910716 terminó correctamente y publicó pan-0.6-browser-51314910716-1 antes de estos cambios.
 - Commit 7a098fa compilado y publicado por Actions 51565893106 como pan-0.6-browser-51565893106-1 (HTTP). Descargados ZIP y DOL, SHA-256 coincidentes con GitHub. DOL idéntico dentro y fuera del ZIP. Verificados HTML y versión. Pendientes emulador y hardware.
+- Iniciada beta/1.0 desde fd4b959. Primera beta con modo rotationRate, coordenadas por pulsación, HTTP persistente opcional y carpeta SD independiente. Simulación local superada. TLS permanece desactivado.

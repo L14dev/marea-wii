@@ -35,8 +35,10 @@ int fs_open_custom(struct fs_file *f,const char *url){
  if((pressed&16)&&x+y*9==goal){goal=(goal+17)%45;points++;}
  if(pressed&32){goal=15;points=0;}
  char *out=malloc(224);if(!out)return 0;
- snprintf(out,224,"HTTP/1.0 200 OK\r\nContent-Type: application/json\r\nCache-Control: no-store\r\nConnection: close\r\n\r\n[%d,%d,%d,%d]",x,y,goal,points);
- serve(f,out);f->pextension=out;return 1;
+ char body[64];
+ int len=snprintf(body,sizeof body,"[%d,%d,%d,%d]",x,y,goal,points);
+ snprintf(out,224,"HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nCache-Control: no-store\r\nContent-Length: %d\r\n\r\n%s",len,body);
+ serve(f,out);f->flags|=FS_FILE_FLAGS_HEADER_PERSISTENT;f->pextension=out;return 1;
 }
 void fs_close_custom(struct fs_file *f){free(f->pextension);}
 void draw_game(void){

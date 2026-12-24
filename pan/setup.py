@@ -1,6 +1,6 @@
 from pathlib import Path as P
 import os
-version=os.environ.get('MAREA_VERSION','0.6-browser')
+version=os.environ.get('MAREA_VERSION','1.0-beta.1')
 P('version.h').write_text(f'#define MAREA_VERSION "{version}"\n')
 P('lwipopts.h').write_text('''#include <sys/types.h>
 #undef BYTE_ORDER
@@ -8,7 +8,7 @@ P('lwipopts.h').write_text('''#include <sys/types.h>
 #define LWIP_HTTPD_CUSTOM_FILES 1
 #define LWIP_HTTPD_DYNAMIC_HEADERS 0
 #define LWIP_HTTPD_DYNAMIC_FILE_READ 0
-#define LWIP_HTTPD_SUPPORT_11_KEEPALIVE 0
+#define LWIP_HTTPD_SUPPORT_11_KEEPALIVE 1
 #define LWIP_HTTPD_MAX_REQUEST_URI_LEN 128
 #define LWIP_HTTPD_REQ_BUFSIZE 2048
 #ifdef MAREA_TLS

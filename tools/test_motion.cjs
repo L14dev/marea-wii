@@ -46,6 +46,21 @@ async function test(){
  assert.equal(run('m'),8192);
  timeout();
  assert.equal(run('m'),0);
- console.log('Motion simulation passed');
+ el('mode').value='gyro';
+ el('mode').onchange();
+ el('center').onclick();
+ await el('motion').onclick();
+ ctx.screen.orientation.angle=0;
+ const rotate=t=>events.devicemotion({timeStamp:t,rotationRate:{gamma:65,beta:0}});
+ rotate(100);rotate(150);
+ assert.equal(run('packet()'),'0/400/500/0/0');
+ rotate(500);
+ assert.equal(run('packet()'),'0/400/500/0/0');
+ el('center').onclick();
+ rotate(510);
+ assert.equal(run('packet()'),'0/500/500/0/0');
+ run("queue=[];held.set(1,16);update();x=1;held.clear();update()");
+ assert.equal(run("queue.join(',')"),'16/500/500/0/0,0/1000/500/0/0');
+ console.log('Motion and input simulation passed');
 }
 test().catch(error=>{console.error(error);process.exitCode=1});

@@ -1,6 +1,6 @@
-# Marea PAN 0.6 browser · experimental
+# Marea PAN 1.0 beta 1 · experimental
 
-La compilación de Actions ofrece control táctil por HTTP. No incluye TLS. No se ha verificado el movimiento en Safari ni el funcionamiento de 0.6 en consola.
+La compilación de Actions ofrece control táctil por HTTP. No incluye TLS. No se ha verificado el movimiento en Safari ni el funcionamiento de la beta en consola.
 
 ## Inicio
 
@@ -14,7 +14,7 @@ Para el ensayo privado, ejecuta python tools/provision_tls.py con cryptography i
 
 Transfiere solo root.cer al iPhone por un canal de confianza. Verifica la huella SHA-256 antes de instalar el perfil y habilitar la confianza según [Apple](https://support.apple.com/es-es/102390). Retira el perfil al terminar. No instales raíces de terceros para esta prueba.
 
-Comprueba que Safari acepta https://192.168.7.1/ seguido del código sin alertas y que window.isSecureContext es verdadero. Pulsa Movimiento, acepta los permisos y pulsa Centrar apuntando al televisor. Prueba giro, inclinación, agitación, sensibilidad, botones y Nunchuk. Toca el panel para volver al modo táctil. Compara RTT y respuestas/s durante diez minutos. El receptor aún cierra cada conexión HTTP, por lo que queda medir el coste de TLS y estudiar conexiones persistentes.
+Comprueba que Safari acepta https://192.168.7.1/ seguido del código sin alertas y que window.isSecureContext es verdadero. Pulsa Movimiento, acepta los permisos y pulsa Centrar apuntando al televisor. Prueba giro, inclinación, agitación, sensibilidad, botones y Nunchuk. Toca el panel para volver al modo táctil. Compara RTT y respuestas/s durante diez minutos. El receptor permite reutilizar la conexión de control si el navegador solicita keep-alive. Falta medir su efecto en Wii.
 
 ## Menú original
 

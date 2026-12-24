@@ -4,8 +4,8 @@ from struct import unpack_from
 from zipfile import ZipFile, ZIP_DEFLATED
 import xml.etree.ElementTree as ET
 
-version=os.environ.get('MAREA_VERSION','0.6-browser')
-package=os.environ.get('MAREA_PACKAGE','Marea-PAN-0.6-browser-SD.zip')
+version=os.environ.get('MAREA_VERSION','1.0-beta.1')
+package=os.environ.get('MAREA_PACKAGE','Marea-PAN-1.0-beta.1-SD.zip')
 sd=Path('pan/SD')
 app=sd/'apps/marea-pan'
 data=(app/'boot.dol').read_bytes()
@@ -19,5 +19,6 @@ assert (app/'icon.png').read_bytes()[:8]==bytes([137,80,78,71,13,10,26,10])
 Path('dist').mkdir(exist_ok=True)
 with ZipFile(Path('dist')/package,'w',ZIP_DEFLATED) as archive:
     for file in [app/'boot.dol', app/'icon.png', app/'meta.xml', sd/'LICENCIAS-Marea-PAN.txt']:
-        archive.write(file,file.relative_to(sd))
+        target = Path('apps/marea-pan-beta')/file.name if file.parent == app else file.relative_to(sd)
+        archive.write(file,target)
 print('DOL y paquete SD validados; funcionamiento pendiente en hardware.')
