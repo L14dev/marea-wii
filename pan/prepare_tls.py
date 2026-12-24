@@ -5,7 +5,7 @@ s = src.read_text()
 for old, new in [
     ('#include "mbedtls/certs.h"', ''),
     ('mbedtls/net.h', 'mbedtls/net_sockets.h'),
-    ('mbedtls/ssl_internal.h', 'ssl_misc.h'),
+    ('#include "mbedtls/ssl_internal.h"', 'int mbedtls_ssl_flush_output(mbedtls_ssl_context *ssl);'),
     ('ssl_context.out_left', 'ssl_context.MBEDTLS_PRIVATE(out_left)'),
     ('MBEDTLS_SSL_MAX_CONTENT_LEN', 'MBEDTLS_SSL_IN_CONTENT_LEN'),
     ('privkey_pass, privkey_pass_len);', 'privkey_pass, privkey_pass_len, mbedtls_ctr_drbg_random, &altcp_tls_entropy_rng->ctr_drbg);'),
