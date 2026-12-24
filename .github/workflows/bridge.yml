@@ -1,0 +1,32 @@
+name: Marea ESP32 bridge
+on:
+  push:
+    branches: ['beta/https']
+    paths: ['bridge/**', '.github/workflows/bridge.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  esp32:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: arduino/setup-arduino-cli@v2
+      - name: Build original ESP32 firmware
+        run: |
+          cli_url=https://espressif.github.io/arduino-esp32/package_esp32_index.json
+          arduino-cli core update-index --additional-urls "$cli_url"
+          arduino-cli core install esp32:esp32@2.0.17 --additional-urls "$cli_url"
+          git clone https://github.com/MaxLiebe/wiimote-anything.git "$RUNNER_TEMP/WiimoteAnything"
+          git -C "$RUNNER_TEMP/WiimoteAnything" checkout --detach df4d71c3afdd30b3e125a5280e04ba83bdfd022a
+          arduino-cli compile -b esp32:esp32:esp32 --library "$RUNNER_TEMP/WiimoteAnything" --output-dir out bridge/MareaBridge
+          cp "$RUNNER_TEMP/WiimoteAnything/LICENSE" out/LICENSE-WiimoteAnything.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Marea-ESP32
+          path: |
+            out/*.bin
+            out/*.txt
