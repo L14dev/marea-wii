@@ -1,4 +1,4 @@
-name: Marea PAN 1.0 beta 2 HTTPS
+name: Marea PAN 1.0 beta 3 HTTPS
 on:
   push:
     branches: ['beta/https']
@@ -11,8 +11,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
-      MAREA_VERSION: 1.0-beta.2
-      MAREA_PACKAGE: Marea-PAN-1.0-beta.2-SD.zip
+      MAREA_VERSION: 1.0-beta.3
+      MAREA_PACKAGE: Marea-PAN-1.0-beta.3-SD.zip
     steps:
       - uses: actions/checkout@v4
         with:
@@ -43,8 +43,8 @@ jobs:
         run: python3 tools/validate_package.py
       - uses: actions/upload-artifact@v4
         with:
-          name: Marea-PAN-10-beta2
+          name: Marea-PAN-10-beta3
           path: |
-            dist/Marea-PAN-1.0-beta.2-SD.zip
+            dist/Marea-PAN-1.0-beta.3-SD.zip
             pan/SD/apps/marea-pan/boot.dol
           if-no-files-found: error

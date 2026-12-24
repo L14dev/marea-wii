@@ -70,6 +70,37 @@ async function test(){
  assert.equal(run('enabled'),false);
  run("queue=[];held.set(1,16);update();x=1;held.clear();update()");
  assert.equal(run("queue.join(',')"),'16/500/500/0/0,0/1000/500/0/0');
- console.log('Motion and input simulation passed');
+ let now=1000;
+ ctx.performance={now:()=>now};
+ ctx.document.hidden=false;
+ ctx.AbortController=AbortController;
+ run('busy=false;queue=[];enabled=true;gyroTime=null');
+ for(let i=0;i<20;i++){
+   now+=20;
+   events.devicemotion({timeStamp:now,rotationRate:{gamma:1.5,beta:1}})
+ }
+ el('center').onclick();
+ assert.equal(run('biasX'),1.5);
+ for(let i=0;i<5;i++){
+   now+=20;
+   events.devicemotion({timeStamp:now,rotationRate:{gamma:1.5,beta:1}})
+ }
+ assert.equal(run('packet()'),'0/500/500/0/0');
+ let urls=[];
+ ctx.fetch=async url=>{urls.push(url);throw Error('offline')};
+ await run('send()');
+ assert.equal(run('failures'),1);
+ await run('send()');
+ assert.equal(urls.length,1);
+ now+=250;
+ ctx.fetch=async url=>{urls.push(url);return {ok:true,json:async()=>[4,2,15,0]}};
+ await run('send()');
+ assert.equal(urls[1],'/123456/k/0/500/500/0/0');
+ assert.equal(run('failures'),0);
+ assert.match(el('info').textContent,/FPS/);
+ ctx.fetch=async()=>({status:404});
+ await run('send()');
+ assert.equal(run('expired'),true);
+ console.log('Motion, calibration, input and reconnection simulation passed');
 }
 test().catch(error=>{console.error(error);process.exitCode=1});
