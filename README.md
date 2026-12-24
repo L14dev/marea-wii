@@ -9,11 +9,20 @@ Usa tu iPhone como mando táctil en **Marea PAN**, una aplicación homebrew para
 | Versión | Estado | Descarga |
 | --- | --- | --- |
 | **0.5 dev** | Probada en una Wii real. Recomendada para empezar. | [ZIP para SD](https://github.com/L14dev/marea-wii/releases/download/pan-0.5-dev/Marea-PAN-0.5-dev-SD.zip) |
+| **1.0 beta 5** | Selector de canales dentro de Marea, sin receptor externo. | [ZIP para SD](https://github.com/L14dev/marea-wii/releases/download/pan-1.0-beta.5-51578709919-1/Marea-PAN-1.0-beta.5-SD.zip) |
 | **1.0 beta 4** | Mando clásico y puente experimental para el menú. | [Descargas y guía](https://github.com/L14dev/marea-wii/releases/tag/pan-1.0-beta.4-51576685454-1) |
 | **1.0 beta 3 HTTPS** | Calibración del giroscopio, reconexión y asistente de SD. | [ZIP para SD](https://github.com/L14dev/marea-wii/releases/download/pan-1.0-beta.3-51570096385-1/Marea-PAN-1.0-beta.3-SD.zip) |
 | **1.0 beta 2 HTTPS** | Prueba de movimiento en Safari. Requiere preparar certificados individuales. | [Descarga y configuración](https://github.com/L14dev/marea-wii/releases/tag/pan-1.0-beta.2-51568765788-1) |
 | **1.0 beta 1** | Versión de prueba. Se instala por separado y conserva la 0.5. | [ZIP para SD](https://github.com/L14dev/marea-wii/releases/download/pan-1.0-beta.1-51567320368-1/Marea-PAN-1.0-beta.1-SD.zip) |
 | **0.6 browser** | Experimental. Compilación y paquete verificados. Pendiente de prueba en consola. | [ZIP para SD](https://github.com/L14dev/marea-wii/releases/download/pan-0.6-browser-51565893106-1/Marea-PAN-0.6-browser-SD.zip) |
+
+## Marea PAN 1.0 Beta 5
+
+[Instalación y prueba](docs/BETA5.md) · [Pre-release](https://github.com/L14dev/marea-wii/releases/tag/pan-1.0-beta.5-51578709919-1) · [Compilación y pruebas](https://github.com/L14dev/marea-wii/actions/runs/51578709919)
+
+Abre Marea y pulsa **⌂ HOME** en Safari para recorrer los canales instalados con **− / +**. Pulsa **A** para seleccionar y **B** para cancelar. Mantén **+** durante 1,5 segundos para confirmar. También puedes elegir volver al menú original.
+
+**El control termina al salir de Marea.** El selector funciona dentro de Homebrew. El cambio de título y los sensores siguen pendientes de prueba física. Ten un mando real disponible antes de confirmar.
 
 ## Marea PAN 1.0 Beta 4
 
@@ -75,11 +84,14 @@ Pulsa **RESET** en la consola para salir. Si reinicias Marea, vuelve a escribir 
 
 ## ¿Puedo apuntar moviendo el iPhone?
 
-Las betas 2, 3 y 4 permiten ensayarlo desde una dirección HTTPS de confianza. En Safari pulsa Movimiento y acepta los permisos. Busca el indicador de Hz y comprueba la respuesta en la televisión. La beta 1 y las versiones anteriores sirven HTTP y solo admiten el control táctil en Safari.
+Las betas 2 a 5 permiten ensayarlo desde una dirección HTTPS de confianza. En Safari pulsa Movimiento y acepta los permisos. Busca el indicador de Hz y comprueba la respuesta en la televisión. La beta 1 y las versiones anteriores sirven HTTP y solo admiten el control táctil en Safari.
 
 ## Código y desarrollo
 
-La rama principal conserva los archivos originales. Para consultar o compilar las versiones recientes, elige la rama correspondiente.
+La rama principal incluye las fuentes de la Beta 5 y conserva los ZIP originales. Para compilar la versión actual usa [la receta HTTPS](.github/workflows/https.yml). Los workflows antiguos de los ZIP corresponden a versiones anteriores.
+
+- [Aplicación Wii y mando web](pan/) · [Selector](pan/launcher.c) · [Informe de mando](pan/remote_report.h)
+- [Pruebas y preparación de la SD](tools/) · [Puente externo experimental](bridge/)
 
 - [Código de Marea PAN 0.5](https://github.com/L14dev/marea-wii/tree/develop/pan-0.5)
 - [Desarrollo de Safari y Bluetooth PAN 0.6](https://github.com/L14dev/marea-wii/tree/browser/0.6-safari)
