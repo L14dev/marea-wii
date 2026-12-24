@@ -101,6 +101,20 @@ async function test(){
  ctx.fetch=async()=>({status:404});
  await run('send()');
  assert.equal(run('expired'),true);
+ run('selectProfile(2);rx=0.5;ry=-1;dx=-0.75;dy=0.25');
+ assert.equal(run('packet(16384)'), '16384/500/500/-75/25/50/-100/2');
+ assert.equal(run('axis(0.1,0)[0]'),0);
+ assert.equal(run('axis(1,0)[0]'),1);
+ run('selectProfile(1)');
+ assert.equal(run('packet()'),'0/500/500/0/0/0/0/1');
+ const menu=vm.createContext({
+   ...ctx,document:{...ctx.document,hidden:false},location:{protocol:'http:',pathname:'/'+ 'a'.repeat(32)},
+   Option:class {},window:{},setInterval(){},addEventListener(){}
+ });
+ el('profile').add=()=>{};
+ vm.runInContext(src.replace('const bridge=false;', 'const bridge=true;'),menu);
+ assert.equal(vm.runInContext('remote',menu),true);
+ assert.equal(vm.runInContext('selectProfile(3);enabled=true;gyroAxes=[45,-90,120];packet()',menu),'0/500/500/0/0/0/0/3/45/-90/120');
  console.log('Motion, calibration, input and reconnection simulation passed');
 }
 test().catch(error=>{console.error(error);process.exitCode=1});

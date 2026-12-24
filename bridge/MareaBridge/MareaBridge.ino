@@ -37,16 +37,16 @@ void setup(){
  remote.sync();
 }
 void receiveFrame(char *line){
- int k,x,y,l,t,r,b,m;char end;
- if(sscanf(line,"M %d %d %d %d %d %d %d %d%c",&k,&x,&y,&l,&t,&r,&b,&m,&end)!=8)return;
- if(k<0||k>32767||x<0||x>1000||y<0||y>1000||abs(l)>100||abs(t)>100||abs(r)>100||abs(b)>100||m<0||m>2)return;
+ int k,x,y,l,t,r,b,m,pitch,roll,yaw;char end;
+ if(sscanf(line,"M %d %d %d %d %d %d %d %d %d %d %d%c",&k,&x,&y,&l,&t,&r,&b,&m,&pitch,&roll,&yaw,&end)!=11)return;
+ if(k<0||k>32767||x<0||x>1000||y<0||y>1000||abs(l)>100||abs(t)>100||abs(r)>100||abs(b)>100||m<0||m>3||abs(pitch)>2000||abs(roll)>2000||abs(yaw)>2000)return;
  if(m!=mode){
    applyInput(0,500,500,0,0,0,0,false);
-   if(!remote.setExtension(m==2?WIIMOTE_EXT_CLASSIC:m==1?WIIMOTE_EXT_NUNCHUK:WIIMOTE_EXT_NONE))return;
+   if(!remote.setExtension(m==3?WIIMOTE_EXT_MOTION_PLUS:m==2?WIIMOTE_EXT_CLASSIC:m==1?WIIMOTE_EXT_NUNCHUK:WIIMOTE_EXT_NONE))return;
    mode=m;
  }
  bool connected=remote.connected();
- if(connected){applyInput(k,x,y,l,t,r,b,true);active=true;lastFrame=millis();}
+ if(connected){remote.setGyro(pitch,roll,yaw);applyInput(k,x,y,l,t,r,b,true);active=true;lastFrame=millis();}
  Serial.printf("W %d %d\n",connected?1:0,motor?1:0);
 }
 void loop(){
@@ -57,7 +57,7 @@ void loop(){
    else if(n<sizeof buf)buf[n++]=c;
  }
  if(active && (millis()-lastFrame>400||!remote.connected())){
-   applyInput(0,500,500,0,0,0,0,false);active=false;
+   remote.setGyro(0,0,0);applyInput(0,500,500,0,0,0,0,false);active=false;
  }
  delay(1);
 }

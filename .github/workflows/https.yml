@@ -1,4 +1,4 @@
-name: Marea PAN 1.0 beta 3 HTTPS
+name: Marea PAN 1.0 beta 4 HTTPS
 on:
   push:
     branches: ['beta/https']
@@ -11,13 +11,14 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
-      MAREA_VERSION: 1.0-beta.3
-      MAREA_PACKAGE: Marea-PAN-1.0-beta.3-SD.zip
+      MAREA_VERSION: 1.0-beta.4
+      MAREA_PACKAGE: Marea-PAN-1.0-beta.4-SD.zip
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
       - run: node tools/test_motion.cjs
+      - run: python3 bridge/test_menu.py
       - run: git clone --depth=1 --branch v1.6.2 https://github.com/bluekitchen/btstack.git pan/bt
       - run: python3 prepare.py
         working-directory: pan
@@ -43,8 +44,8 @@ jobs:
         run: python3 tools/validate_package.py
       - uses: actions/upload-artifact@v4
         with:
-          name: Marea-PAN-10-beta3
+          name: Marea-PAN-10-beta4
           path: |
-            dist/Marea-PAN-1.0-beta.3-SD.zip
+            dist/Marea-PAN-1.0-beta.4-SD.zip
             pan/SD/apps/marea-pan/boot.dol
           if-no-files-found: error

@@ -12,6 +12,7 @@ int btstack_main(int argc,const char **argv);
 int stage,frames,arp,ip4,tcp80,udp67,ipv6,discover,offers,requests,acks,dherr,webhits;
 static int x=4,y=2,goal=15,points,prev;
 static uint32_t last;
+static int axes[4],profile;
 static void serve(struct fs_file *f,const char *s){
  memset(f,0,sizeof *f);
  f->data=s;f->len=strlen(s);f->index=f->len;f->flags=FS_FILE_FLAGS_HEADER_INCLUDED;
@@ -22,16 +23,20 @@ int fs_open_custom(struct fs_file *f,const char *url){
   serve(f,"HTTP/1.0 200 OK\r\nContent-Type: text/html; charset=utf-8\r\nConnection: close\r\nCache-Control: no-store\r\n\r\n<!doctype html><meta name=viewport content='width=device-width, initial-scale=1'><title>Marea PAN</title><h2>Conexion PAN correcta</h2><form onsubmit='location.href=String.fromCharCode(47)+this.elements[0].value;return false'><p>Introduce los 6 numeros del final de la URL de la tele.</p><input inputmode=numeric pattern='[0-9]{6}' maxlength=6 required> <button>Abrir mando</button></form>");return 1;
  }
  if(strcmp(url,route)==0){stage=3;serve(f,page);return 1;}
- int m,u,v,p,q;char c;
- if(strncmp(url,route,7)||sscanf(url+7,"/k/%5d/%4d/%4d/%4d/%4d%c",&m,&u,&v,&p,&q,&c)!=5||
- m<0||m>16383||u<0||u>1000||v<0||v>1000||abs(p)>100||abs(q)>100){
+ int m=0,u=0,v=0,p=0,q=0,r=0,t=0,mode=0;char c;
+ int count=strncmp(url,route,7)?0:sscanf(url+7,"/k/%5d/%4d/%4d/%4d/%4d/%4d/%4d/%1d%c",&m,&u,&v,&p,&q,&r,&t,&mode,&c);
+ int valid=count==8 && (mode==1||mode==2);
+ if(count==5)valid=sscanf(url+7,"/k/%5d/%4d/%4d/%4d/%4d%c",&m,&u,&v,&p,&q,&c)==5;
+ if(!valid||m<0||m>(mode==2?32767:16383)||u<0||u>1000||v<0||v>1000||
+    abs(p)>100||abs(q)>100||abs(r)>100||abs(t)>100){
   serve(f,"HTTP/1.0 404 Not Found\r\nConnection: close\r\n\r\n");return 1;
  }
+ axes[0]=p;axes[1]=q;axes[2]=r;axes[3]=t;profile=mode;
  stage=4;uint32_t now=btstack_run_loop_get_time_ms();
  if(now-last>750)prev=0;
  last=now;x=(u*8+500)/1000;y=(v*4+500)/1000;
  int pressed=m&~prev;prev=m;
- if(pressed&8192)goal=(goal+17)%45;
+ if(mode!=2&&(pressed&8192))goal=(goal+17)%45;
  if((pressed&16)&&x+y*9==goal){goal=(goal+17)%45;points++;}
  if(pressed&32){goal=15;points=0;}
  char *out=malloc(224);if(!out)return 0;
@@ -55,6 +60,7 @@ void draw_game(void){
   }
   printf("\n");
  }
+ printf("  %-9s L %4d %4d    R %4d %4d             \n",profile==2?"Clasico":profile?"Nunchuk":"Wiimote",live?axes[0]:0,live?axes[1]:0,live?axes[2]:0,live?axes[3]:0);
  printf("  Apunta con el dedo. A recoge, B reinicia.\n");
 }
 void start_pan(void){

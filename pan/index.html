@@ -19,7 +19,7 @@ section{padding:12px 14px;border:1px solid #395571;border-radius:22px;background
 #score{color:#ffd27a}#info{font-size:11px;color:#93c4d6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .game{display:flex;flex-direction:column;justify-content:space-evenly;flex:1;gap:6px}
 .group{justify-content:space-around}
-.pad,#stick{width:min(42vw,24dvh,202px);aspect-ratio:1;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);filter:drop-shadow(0 5px #020f1f)}
+.pad,#stick,#rightStick{width:min(42vw,24dvh,202px);aspect-ratio:1;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);filter:drop-shadow(0 5px #020f1f)}
 .pad i{font:700 16px system-ui;background:#d8e6f4;color:#244464;display:grid;place-items:center;pointer-events:none}
 .pad i:nth-child(1){grid-column:2;border-radius:12px 12px 0 0}.pad i:nth-child(2){grid-column:1;border-radius:12px 0 0 12px}.pad i:nth-child(4){border-radius:0 12px 12px 0}.pad i:last-child{grid-column:2;border-radius:0 0 12px 12px}
 .game button{border-radius:50%;width:min(14vw,8dvh,68px);aspect-ratio:1;padding:0;box-shadow:0 5px #051121;font-size:18px}
@@ -27,15 +27,21 @@ section{padding:12px 14px;border:1px solid #395571;border-radius:22px;background
 .game #b{position:relative;top:15px;width:min(16vw,10dvh,78px)}
 .game .on,.pad i.on,.game #a.on{background:#ffd17b;color:#17283a;box-shadow:none;translate:0 3px}
 .switch{gap:9px}.group.extra{justify-content:space-evenly}.extra button{font-size:16px;width:min(12vw,7dvh,56px)}
-#stick{border-radius:100%;background:repeating-radial-gradient(circle,#172e48 0 24%,#37536b 25%,#172e48 26% 48%);border:2px solid #42627b;position:relative}
-#knob{width:46%;height:46%;border-radius:50%;position:absolute;top:27%;left:27%;background:radial-gradient(circle at 50% 40%,#607f9b,#354e6b);border:2px solid #90acc1;box-shadow:0 4px 8px #071422}
+#stick,#rightStick{border-radius:100%;background:repeating-radial-gradient(circle,#172e48 0 24%,#37536b 25%,#172e48 26% 48%);border:2px solid #42627b;position:relative}
+#knob,#rightKnob{width:46%;height:46%;border-radius:50%;position:absolute;top:27%;left:27%;background:radial-gradient(circle at 50% 40%,#607f9b,#354e6b);border:2px solid #90acc1;box-shadow:0 4px 8px #071422}
 main:not(.nun) .nonly,.nun .pad{display:none!important}.nun .extra button{width:min(10vw,6.6dvh,53px)}
 footer button{padding:6px 10px;font-size:12px}#led{color:#5dfbdf;letter-spacing:3px}
 dialog{width:min(92vw,390px);background:#10263e;border:1px solid #496883;color:white;border-radius:24px;padding:20px;max-height:90dvh;overflow:auto;touch-action:pan-y}dialog *{touch-action:pan-y}dialog::backdrop{background:#05101dc9}dialog p{font-weight:400;line-height:1.55;color:#d0e0ec}dialog button{margin:4px}dialog h2{margin:0 0 8px}
 @media(max-height:650px) and (orientation:portrait){section{padding:7px 12px}#field{height:14dvh}nav button{padding:7px 0}main{padding:9px 12px}}
 @media(orientation:landscape) and (max-height:600px){
 main{width:min(100%,980px);display:grid;grid-template-columns:37% 61%;grid-template-rows:auto auto 1fr auto;gap:6px;padding:8px 4vw}
-header,footer{grid-column:span 2}nav{grid-column:1;grid-row:2}section{grid-column:1;grid-row:3;padding:8px}#field{height:32dvh}.game{grid-column:2;grid-row:2/4;height:100%}.pad,#stick{width:min(24vw,42dvh)}.game #a{width:min(13vw,24dvh)}.game #b{width:min(9vw,17dvh)}.extra button,.nun .extra button{width:min(6vw,12dvh)}nav button{font-size:11px;padding:6px 0}header strong{font-size:18px}small{font-size:10px}}
+header,footer{grid-column:span 2}nav{grid-column:1;grid-row:2}section{grid-column:1;grid-row:3;padding:8px}#field{height:32dvh}.game{grid-column:2;grid-row:2/4;height:100%}.pad,#stick,#rightStick{width:min(24vw,42dvh)}.game #a{width:min(13vw,24dvh)}.game #b{width:min(9vw,17dvh)}.extra button,.nun .extra button{width:min(6vw,12dvh)}nav button{font-size:11px;padding:6px 0}header strong{font-size:18px}small{font-size:10px}}
+main:not(.classic) .conly,.classic #shake{display:none!important}
+.classic .pad{display:grid!important}
+.classic #stick,.classic #rightStick,.classic .pad{width:min(17vw,14dvh)}
+.classic .game #a,.classic .game #b{width:min(12vw,9dvh);font-size:20px;top:0}
+.classic .extra button{width:min(9vw,6dvh);font-size:13px}
+.classic .group{gap:3px}
 </style>
 <main id="main">
 <header><strong><svg width="30" height="26" viewBox="0 0 32 28" fill="none" stroke="#52efd4" stroke-width="4" stroke-linecap="round"><path d="M3 13Q9 2 16 10T29 7M3 22Q9 11 16 19T29 16"/></svg>Marea</strong><small id="status">Solo navegador</small><button id="options">Ajustes</button></header>
@@ -46,19 +52,26 @@ header,footer{grid-column:span 2}nav{grid-column:1;grid-row:2}section{grid-colum
 <div class="game">
 <div class="group"><div class="pad" id="pad" aria-label="Cruceta"><i data-k="1">▲</i><i data-k="4">◀</i><i>●</i><i data-k="8">▶</i><i data-k="2">▼</i></div>
 <div class="nonly" id="stick"><div id="knob"></div></div>
-<div class="switch"><button id="b" data-k="32">B</button><button id="a" data-k="16">A</button></div></div>
-<div class="group extra"><button class="nonly" data-k="2048">C</button><button data-k="64">−</button><button data-k="128" aria-label="Home">⌂</button><button data-k="256">+</button><button data-k="512">1</button><button data-k="1024">2</button><button class="nonly" data-k="4096">Z</button></div>
+<div class="conly" id="rightStick"><div id="rightKnob"></div></div><div class="switch"><button id="b" data-k="32">B</button><button id="a" data-k="16">A</button></div></div>
+<div class="group conly"><button data-k="8192">L</button><button data-k="16384">R</button></div><div class="group extra"><button class="nonly" data-k="2048">C</button><button data-k="64">−</button><button data-k="128" aria-label="Home">⌂</button><button data-k="256">+</button><button data-k="512">1</button><button data-k="1024">2</button><button class="nonly" data-k="4096">Z</button></div>
 </div>
 <footer><span id="led">● ○ ○ ○</span><span id="read">B reinicia</span><button id="shake">Agitar</button></footer>
 </main>
-<dialog id="settings"><h2>Marea 1.0 beta 3 · HTTPS</h2><p id="about">Modo de práctica en este dispositivo. La web no se empareja por Bluetooth con una Wii. Para la prueba Bluetooth PAN, abre la dirección que muestra Marea en Homebrew.</p>
+<dialog id="settings"><h2>Marea 1.0 beta 4 · HTTPS</h2><p id="about">Modo de práctica en este dispositivo. La web no se empareja por Bluetooth con una Wii. Para la prueba Bluetooth PAN, abre la dirección que muestra Marea en Homebrew.</p>
 <p>Desliza sobre la cuadrícula o usa la cruceta para apuntar. A recoge la estrella y B reinicia. Para calibrar el giroscopio, activa Movimiento, mantén el móvil quieto un segundo y pulsa Centrar. Agitar cambia la posición del objetivo.</p>
 <button id="audio">Sonido · Sí</button><button id="buzz">Vibración</button><button id="full">Pantalla completa</button><button id="sleep">Pausar mando</button>
+<p><label>Perfil <select id="profile"><option value="0">Wiimote</option><option value="1">Nunchuk</option><option value="2">Clásico</option></select></label></p>
+<p><label>Zona muerta <input type="range" min="0" max="40" value="12" id="dead"> <output id="deadValue">12%</output></label></p>
+<p><label><input id="swap" type="checkbox"> Intercambiar A y B</label></p>
+<p id="battery"></p>
 <p><label>Movimiento <select id="mode"><option value="orientation">Orientación</option><option value="gyro">Giroscopio experimental</option></select></label></p>
 <p><label>Sensibilidad <input id="sensitivity" type="range" min="0.25" max="3" step="0.05"></label></p><p id="notice"></p><button class="chosen" id="close">Volver al mando</button></dialog>
 <script>
 const $=id=>document.getElementById(id), clamp=v=>Math.min(1,Math.max(0,v)),held=new Map(),keys=[...document.querySelectorAll('[data-k]')];
-const remote=(location.protocol==='http:'||location.protocol==='https:')&&/^\/[0-9]{6}\/?$/.test(location.pathname);
+const bridge=false;
+let gyroAxes=[0,0,0];
+let profile=0,rx=0,ry=0,dead=.12,rumbling=false;
+const remote=(location.protocol==='http:'||location.protocol==='https:')&&(bridge||/^\/[0-9]{6}\/?$/.test(location.pathname));
 const names=['↑','↓','←','→','A','B','−','HOME','+','1','2','C','Z','Agitar'];
 let x=.5,y=.5,gx=.75,gy=.25,s=0,m=0,dx=0,dy=0,enabled=false,base=null,latest=null,muted=false,vibe=!!navigator.vibrate,ctx,lastShake=0,busy=false,last=0,queue=[],rtt=0,acks=0,rate=0,rateAt=performance.now(),paused=false;
 let sensitivity=1;try{sensitivity=Number(localStorage.getItem('marea.sensitivity'))||1}catch{}
@@ -66,7 +79,7 @@ sensitivity=Math.max(.25,Math.min(3,sensitivity));
 function display(){
  for(const [el,u,v] of [[$('aim'),x,y],[$('star'),gx,gy]]){el.style.left=u*100+'%';el.style.top=v*100+'%'}
  $('score').textContent='★ '+s;
- $('read').textContent=m?names.filter((n,i)=>m&(1<<i)).join(' '):'B reinicia'
+ $('read').textContent=m?(profile===2?[...names.slice(0,9),'X','Y','ZL','ZR','L','R']:names).filter((n,i)=>m&(1<<i)).join(' '):bridge?'A selecciona':'B reinicia'
 }
 function beep(hz){
  if(vibe)navigator.vibrate?.(16);
@@ -92,25 +105,55 @@ function update(){
 function move(d){
  x=clamp(x+d*(dx+!!(m&8)-!!(m&4)));y=clamp(y+d*(dy+!!(m&2)-!!(m&1)));display()
 }
+function axis(u,v){
+ const n=Math.hypot(u,v);
+ if(n<=dead)return [0,0];
+ const scale=(Math.min(1,n)-dead)/((1-dead)*n);
+ return [u*scale,v*scale]
+}
 function release(e){
+ if(e.currentTarget.id==='rightStick'){rx=ry=0;$('rightKnob').style.transform='none'}
  if(e.currentTarget.id==='stick'){dx=dy=0;$('knob').style.transform='none'}
  held.delete(e.pointerId);update()
 }
-for(const b of [...document.querySelectorAll('button[data-k]'),$('pad'),$('stick'),$('field')]){
+for(const b of [...document.querySelectorAll('button[data-k]'),$('pad'),$('stick'),$('rightStick'),$('field')]){
  function drag(e){
  let r=b.getBoundingClientRect(),u=(e.clientX-r.left)/r.width*2-1,v=(e.clientY-r.top)/r.height*2-1,k=+b.dataset.k||0;
  if(b.id==='field'){if(enabled)stop();x=clamp((u+1)/2);y=clamp((v+1)/2);display()}
  if(b.id==='pad')k=(Math.abs(u)>.27?(u>0?8:4):0)|(Math.abs(v)>.27?(v>0?2:1):0);
- if(b.id==='stick'){let t=Math.max(1,Math.hypot(u,v));dx=u/t;dy=v/t;$('knob').style.transform='translate('+dx*58+'%,'+dy*58+'%)'}
+ if(b.id==='stick'||b.id==='rightStick'){
+   const [sx,sy]=axis(u,v),right=b.id==='rightStick';
+   if(right){rx=sx;ry=sy}else{dx=sx;dy=sy}
+   $(right?'rightKnob':'knob').style.transform='translate('+sx*58+'%,'+sy*58+'%)'
+ }
+ if($('swap').checked&&(k===16||k===32))k=k===16?32:16;
  held.set(e.pointerId,k);update()
  }
  b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);drag(e)};
  b.onpointermove=e=>{if(held.has(e.pointerId)&&b.hasPointerCapture(e.pointerId))drag(e)};
  b.onpointerup=b.onpointercancel=b.onlostpointercapture=release
 }
-function reset(){held.clear();dx=dy=0;$('knob').style.transform='none';queue=[];update()}
+function reset(){gyroAxes=[0,0,0];held.clear();rx=ry=dx=dy=0;$('rightKnob').style.transform='none';$('knob').style.transform='none';queue=[];update()}
 onblur=reset;document.onvisibilitychange=()=>{reset();if(document.hidden&&enabled)stop()};oncontextmenu=e=>e.preventDefault();
-$('nun').onclick=()=>{reset();$('nun').classList.toggle('chosen',$('main').classList.toggle('nun'))};
+function selectProfile(n){
+ reset();profile=n;$('profile').value=String(n);
+ $('main').classList.toggle('nun',n===1||n===2);
+ $('main').classList.toggle('classic',n===2);
+ $('nun').classList.toggle('chosen',n!==0);
+ $('nun').textContent=['Nunchuk','Clásico','Wiimote','Wiimote'][n];
+ for(const el of keys){
+   const i=Math.log2(+el.dataset.k);
+   if(i>=9&&i<=12)el.textContent=(n===2?['X','Y','ZL','ZR']:['1','2','C','Z'])[i-9];
+ }
+ display()
+}
+$('nun').onclick=()=>selectProfile((profile+1)%3);
+$('profile').onchange=e=>selectProfile(+e.target.value);
+$('dead').oninput=e=>{dead=+e.target.value/100;$('deadValue').textContent=e.target.value+'%'};
+if(navigator.getBattery)navigator.getBattery().then(b=>{
+ const show=()=>$('battery').textContent='Batería del móvil · '+Math.round(b.level*100)+'%';
+ show();b.addEventListener('levelchange',show)
+}).catch(()=>{});
 let biasX=0,biasY=0,still=[];
 $('center').onclick=()=>{
  gyroTime=null;base=latest;x=y=.5;
@@ -150,7 +193,7 @@ function sample(label){
 }
 const gyroMode=()=>$('mode').value==='gyro';
 $('mode').onchange=stop;
-function stop(){still=[];biasX=biasY=0;clearTimeout(sensorTimer);gyroTime=null;enabled=false;base=latest=null;$('motion').classList.remove('chosen');$('sensor').textContent='Control táctil'}
+function stop(){gyroAxes=[0,0,0];still=[];biasX=biasY=0;clearTimeout(sensorTimer);gyroTime=null;enabled=false;base=latest=null;$('motion').classList.remove('chosen');$('sensor').textContent='Control táctil'}
 $('motion').onclick=async()=>{
  if(enabled)return stop();
  try{
@@ -178,8 +221,9 @@ addEventListener('deviceorientation',e=>{
  sample('Orientación');display()
 });
 addEventListener('devicemotion',e=>{
- if(!enabled||paused||document.hidden||$('settings').open){gyroTime=null;still=[];return}
+ if(!enabled||paused||document.hidden||$('settings').open){gyroTime=null;still=[];gyroAxes=[0,0,0];return}
  const rate=e.rotationRate;
+ gyroAxes=[rate?.beta-biasY,rate?.gamma-biasX,rate?.alpha].map(w=>Number.isFinite(w)?Math.round(Math.max(-2000,Math.min(2000,w))):0);
  if(gyroMode()&&rate&&Number.isFinite(rate.gamma)&&Number.isFinite(rate.beta)&&Number.isFinite(e.timeStamp)){
    const dt=gyroTime===null?0:(e.timeStamp-gyroTime)/1000;
    gyroTime=e.timeStamp;
@@ -199,8 +243,13 @@ addEventListener('devicemotion',e=>{
    }
    sample('Giroscopio')
  }
- let a=e.acceleration;if(enabled&&a&&Math.hypot(a.x,a.y,a.z)>16&&Date.now()-lastShake>650){lastShake=Date.now();shake()}});
-function packet(mask=m){return [mask,Math.round(x*1000),Math.round(y*1000),Math.round(dx*100),Math.round(dy*100)].join('/')}
+ let a=e.acceleration;if(!bridge&&profile!==2&&enabled&&a&&Math.hypot(a.x,a.y,a.z)>16&&Date.now()-lastShake>650){lastShake=Date.now();shake()}});
+function packet(mask=m){
+ const values=[mask,Math.round(x*1000),Math.round(y*1000),Math.round(dx*100),Math.round(dy*100)];
+ if(profile)values.push(Math.round(rx*100),Math.round(ry*100),profile);
+ if(bridge&&profile===3)values.push(...(enabled&&!paused&&!$('settings').open?gyroAxes:[0,0,0]));
+ return values.join('/')
+}
 let retryAt=0,failures=0,expired=false,fps=0,frames=0,frameStart=performance.now();
 function frame(now){
  frames++;
@@ -227,7 +276,12 @@ async function send(urgent=false){
  const v=await r.json();
  if(!Array.isArray(v)||v.length!==4||!v.every(Number.isFinite))throw Error();
  if(failures){reset();failures=0;retryAt=0;rateAt=performance.now();acks=0;rate=0}
- rtt=performance.now()-sent;acks++;const elapsed=performance.now()-rateAt;if(elapsed>=1000){rate=acks*1000/elapsed;acks=0;rateAt=performance.now()} $('info').textContent='RTT '+Math.round(rtt)+' ms · '+rate.toFixed(0)+' resp/s · '+fps+' FPS';gx=v[2]%9/8;gy=Math.floor(v[2]/9)/4;s=v[3];$('status').textContent='Wii · PAN';display()
+ rtt=performance.now()-sent;acks++;const elapsed=performance.now()-rateAt;if(elapsed>=1000){rate=acks*1000/elapsed;acks=0;rateAt=performance.now()} $('info').textContent='RTT '+Math.round(rtt)+' ms · '+rate.toFixed(0)+' resp/s · '+fps+' FPS';if(bridge){
+   $('status').textContent=v[0]?'Wii · ESP32':'ESP32 · Sin Wii';
+   if(v[1]&&!rumbling&&vibe)navigator.vibrate?.(60);
+   rumbling=!!v[1];return
+ }
+ gx=v[2]%9/8;gy=Math.floor(v[2]/9)/4;s=v[3];$('status').textContent='Wii · PAN';display()
  }catch{
    failures++;
    retryAt=performance.now()+Math.min(4000,250*2**Math.min(4,failures-1));
@@ -237,8 +291,14 @@ async function send(urgent=false){
  }
  finally{clearTimeout(timer);busy=false;if(queue.length)send(true)}
 }
+if(bridge){
+ $('profile').add(new Option('MotionPlus experimental','3'));
+ $('star').style.display=$('score').style.display=$('shake').style.display='none';
+ $('hint').textContent='Puntero IR · A selecciona · B vuelve';
+}
 if(remote){$('sensor').textContent=window.isSecureContext?'HTTPS · Pulsa Movimiento':'HTTP · Solo táctil';$('status').textContent='Buscando Wii…';$('about').textContent='Bluetooth PAN sin Wi-Fi. El control táctil funciona por HTTP. Safari requiere HTTPS de confianza para los sensores.'}
-setInterval(()=>{if(!paused&&(dx||dy||(m&15)))move(.035);if(remote)send()},1000/60);
+if(bridge)$('about').textContent='Receptor externo ESP32. Usa el perfil Wiimote para apuntar. El estado Sin Wii indica que falta el enlace con la consola.';
+setInterval(()=>{if(!paused&&(!bridge||profile===0)&&(dx||dy||(m&15)))move(.035);if(remote)send()},1000/60);
 $('options').onclick=()=>{reset();$('settings').showModal()};
 $('close').onclick=()=>$('settings').close();
 $('audio').onclick=()=>{muted=!muted;$('audio').textContent='Sonido · '+(muted?'No':'Sí');beep(660)};
