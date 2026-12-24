@@ -1,7 +1,22 @@
 #include <assert.h>
 #include <stdio.h>
 #include "../pan/launcher.h"
+#include "../pan/remote_report.h"
 int main(void){
+    RemoteReport r;
+    remote_report(&r,16|128,500,500,1);
+    assert(remote_keys(&r)==(NAV_HOME|NAV_A));
+    const uint8_t expected[18]={0x33,0,0x88,128,128,154,160,128,0x54,96,128,0x64,255,255,255,255,255,255};
+    assert(memcmp(r.bytes,expected,sizeof expected)==0);
+    for(int u=0;u<=1000;u++){
+        remote_report(&r,0x7fff,u,1000-u,1);
+        assert(remote_keys(&r)==0x1f9f);
+        assert(ir_x(r.bytes+9)-ir_x(r.bytes+6)==192);
+        assert(ir_x(r.bytes+9)<1024 && ir_y(r.bytes+6)<768);
+    }
+    remote_report(&r,0x7fff,500,500,0);
+    assert(remote_keys(&r)==0);
+    for(int i=6;i<18;i++)assert(r.bytes[i]==255);
     assert(channel_allowed(0x000100014c554c5aULL));
     assert(channel_allowed(0x0001000248415941ULL));
     assert(!channel_allowed(0x0000000100000002ULL));
@@ -32,5 +47,15 @@ int main(void){
     assert(n.state==HOLD && n.progress<100);
     nav_input(&n,NAV_PLUS,1299);
     assert(n.state==LEAVING && n.progress==100 && n.index==0);
+    n=(Navigator){.count=1};
+    unsigned inputs[]={128,0,8,0,16,0,256};
+    for(unsigned i=0;i<sizeof(inputs)/sizeof(inputs[0]);i++){
+        remote_report(&r,inputs[i],500,500,1);
+        nav_input(&n,remote_keys(&r),i*20);
+    }
+    assert(n.state==HOLD && n.index==1);
+    nav_input(&n,0,130);assert(n.state==CONFIRM);
+    nav_input(&n,NAV_B,140);assert(n.state==PLAY);
+    puts("IR and translated inputs passed");
     puts("Channel selector and confirmation tests passed");
 }

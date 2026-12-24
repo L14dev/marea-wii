@@ -131,7 +131,7 @@ for(const b of [...document.querySelectorAll('button[data-k]'),$('pad'),$('stick
    if(right){rx=sx;ry=sy}else{dx=sx;dy=sy}
    $(right?'rightKnob':'knob').style.transform='translate('+sx*58+'%,'+sy*58+'%)'
  }
- if($('swap').checked&&(k===16||k===32))k=k===16?32:16;
+ if(!channelState&&$('swap').checked&&(k===16||k===32))k=k===16?32:16;
  held.set(e.pointerId,k);update()
  }
  b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);drag(e)};
@@ -255,13 +255,18 @@ function showChannels(v){
  const [state,index,count,hi,lo,progress]=v.slice(4);
  channelState=state;
  $('channels').hidden=!state;
- $('hint').textContent=state?'Marea · '+(index+1)+' de '+(count+1):'Apunta y pulsa A';
+ $('hint').textContent=state?(count?'Marea · '+(index+1)+' de '+(count+1):'Sin canales disponibles'):'Apunta y pulsa A';
  $('score').style.visibility=state?'hidden':'visible';
  if(!state)return;
  const code=String.fromCharCode(lo>>>24,(lo>>>16)&255,(lo>>>8)&255,lo&255);
  $('target').textContent=index?'Canal '+code+' · '+hi.toString(16).padStart(8,'0'):'Menú original de Wii';
  $('instruction').textContent=state===1?'−/+ cambiar · A elegir · B salir':state===4?'Cerrando PAN…':'Mantén + 1,5 s · B cancelar';
  $('hold').value=progress;
+ if(state===4){
+   $('status').textContent='Saliendo de Marea';
+   $('info').textContent='PAN finaliza · Usa un mando físico';
+   if(enabled)stop()
+ }
 }
 function packet(mask=m){
  const values=[mask,Math.round(x*1000),Math.round(y*1000),Math.round(dx*100),Math.round(dy*100)];
@@ -301,6 +306,7 @@ async function send(urgent=false){
    rumbling=!!v[1];return
  }
  showChannels(v);
+ if(channelState===4)return;
  gx=v[2]%9/8;gy=Math.floor(v[2]/9)/4;s=v[3];$('status').textContent='Wii · PAN';display()
  }catch{
    failures++;

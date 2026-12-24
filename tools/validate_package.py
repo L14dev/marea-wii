@@ -15,6 +15,7 @@ assert any(h[18+i]<=h[56]<h[18+i]+h[36+i] for i in range(7))
 assert Path('pan/index.html').read_text(encoding='utf8').encode() in data
 assert ('MAREA PAN '+version).encode() in data
 assert b'https://192.168.7.1' in data and b'sd:/marea-private/server.der' in data
+assert b'MAREA  /  CANALES' in data and b'HID 33 local' in data
 assert ET.parse(app/'meta.xml').findtext('version') == version
 assert (app/'icon.png').read_bytes()[:8]==bytes([137,80,78,71,13,10,26,10])
 Path('dist').mkdir(exist_ok=True)

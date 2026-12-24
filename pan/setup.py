@@ -51,7 +51,7 @@ out.mkdir(parents=True,exist_ok=True)
 (out/'meta.xml').write_text(f'''<?xml version="1.0" encoding="UTF-8"?>
 <app version="1"><name>Marea PAN {version}</name><coder>Marea</coder><version>{version}</version>
 <short_description>Prueba de Bluetooth sin Wi-Fi</short_description>
-<long_description>HTTPS experimental por Bluetooth PAN. Requiere certificados individuales en la SD y confianza en el iPhone. HTTP disponible para control tactil. Solo Homebrew. RESET para salir.</long_description></app>''')
+<long_description>HTTPS experimental por Bluetooth PAN. Requiere certificados individuales en la SD y confianza en el iPhone. HTTP disponible para control tactil. HOME: selector de canales. Al abrir otro titulo termina PAN. RESET para salir.</long_description></app>''')
 licenses=[P('bt/LICENSE'),P('bt/3rd-party/lwip/core/COPYING'),P('bt/3rd-party/lwip/dhcp-server/dhserver.c'),P('bt/example/pan_lwip_http_server.c')]
 P('SD/LICENCIAS-Marea-PAN.txt').write_text('Marea PAN - uso personal no comercial. BTstack v1.6.2 y lwIP.\n'+
  '\n'.join(str(p)+'\n'+(p.read_text(errors='replace').split('*/')[0]+'*/' if p.suffix=='.c' else p.read_text(errors='replace')) for p in licenses if p.exists()))

@@ -4,6 +4,8 @@
 #include "lwip/apps/fs.h"
 #include "page.h"
 #include "launcher.h"
+#include "remote_report.h"
+static RemoteReport report;
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -37,7 +39,8 @@ int fs_open_custom(struct fs_file *f,const char *url){
  if(now-last>750)prev=0;
  last=now;x=(u*8+500)/1000;y=(v*4+500)/1000;
  int pressed=m&~prev;prev=m;
- if(!nav_input(&nav,m,now)){
+ remote_report(&report,m,u,v,1);
+ if(!nav_input(&nav,remote_keys(&report),now)){
  if(mode!=2&&(pressed&8192))goal=(goal+17)%45;
  if((pressed&16)&&x+y*9==goal){goal=(goal+17)%45;points++;}
  if(pressed&32){goal=15;points=0;}
@@ -55,7 +58,10 @@ void draw_game(void){
  int live=stage==4&&btstack_run_loop_get_time_ms()-last<900;
  printf("\x1b[11;2HNET %d  ARP %d  IPv4 %d  IPv6 %d        \n",frames,arp,ip4,ipv6);
  printf("  DHCP %d  D %d  O %d  R %d  ACK %d  ERR %d       \n",udp67,discover,offers,requests,acks,dherr);
- printf("  TCP80 %d  HTTP %d   Prueba: http://192.168.7.1/ok     \n",tcp80,webhits);
+ if(!live)remote_report(&report,0,0,0,0);
+ const uint8_t *left=report.bytes+6,*right=report.bytes+9;
+ if(live)printf("  HID 33 local %04X  IR (%4u,%3u) (%4u,%3u)               \n",remote_keys(&report),ir_x(left),ir_y(left),ir_x(right),ir_y(right));
+ else printf("  TCP80 %d  HTTP %d   Prueba: http://192.168.7.1/ok        \n",tcp80,webhits);
  printf("\x1b[14;2HEstrellas: %-6d   Botones: %04X    %-10s\n\n",points,live?prev:0,live?"Activo":"En espera");
  if(nav.state){
   uint64_t id=launcher_target();

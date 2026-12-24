@@ -2,7 +2,7 @@
 #define MAREA_LAUNCHER_H
 #include <stdint.h>
 enum { PLAY, BROWSE, CONFIRM, HOLD, LEAVING };
-enum { NAV_A=16, NAV_B=32, NAV_MINUS=64, NAV_HOME=128, NAV_PLUS=256 };
+enum { NAV_A=0x08, NAV_B=0x04, NAV_MINUS=0x10, NAV_HOME=0x80, NAV_PLUS=0x1000, NAV_LEFT=0x100, NAV_RIGHT=0x200 };
 typedef struct {
     unsigned state, index, count, progress;
     uint32_t last, started, previous;
@@ -34,8 +34,8 @@ static inline int nav_input(Navigator *n,unsigned mask,uint32_t now){
     if(n->state==PLAY)return 0;
     if(pressed&NAV_B){nav_cancel(n);return 1;}
     if(n->state==BROWSE){
-        if(pressed==NAV_PLUS||pressed==8)n->index=(n->index+1)%(n->count+1);
-        if(pressed==NAV_MINUS||pressed==4)n->index=n->index?n->index-1:n->count;
+        if(pressed==NAV_PLUS||pressed==NAV_RIGHT)n->index=(n->index+1)%(n->count+1);
+        if(pressed==NAV_MINUS||pressed==NAV_LEFT)n->index=n->index?n->index-1:n->count;
         if(pressed==NAV_A && mask==NAV_A)n->state=CONFIRM;
     }else if(n->state==CONFIRM){
         if(mask==NAV_PLUS && pressed==NAV_PLUS){
