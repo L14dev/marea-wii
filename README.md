@@ -13,6 +13,18 @@ Usa tu iPhone como mando táctil en **Marea PAN**, una aplicación homebrew para
 
 Las dos versiones incluyen panel táctil, botones, cruceta y Nunchuk virtual. El mando funciona dentro de Marea. Al salir se cierra la conexión. El menú de Wii y los juegos comerciales todavía necesitan su propio mando.
 
+## Estado de la beta 0.6
+
+| Función | Estado |
+| --- | --- |
+| Compilación y empaquetado | ✅ Verificados |
+| Botones, táctil y Nunchuk | ✅ Incluidos |
+| Movimiento y calibración | ✅ Simulación superada |
+| HTTPS directo en Wii | 🟡 Implementación experimental, desactivada |
+| Giroscopio real en Safari | ⏳ Pendiente |
+| Menú original y juegos | ⏳ Pendiente |
+| Prueba de 0.6 en Wii real | ⏳ Pendiente |
+
 ## Cómo empezar
 
 Necesitas una Wii con Homebrew Channel, una tarjeta SD y un iPhone con Bluetooth y Safari.
