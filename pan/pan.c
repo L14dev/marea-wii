@@ -5,7 +5,9 @@
 #include "page.h"
 #include "launcher.h"
 #include "virtual_remote.h"
+#include "board.h"
 static VirtualRemote pad;
+static BoardCache board;
 static RemoteReport report;
 #include <stdio.h>
 #include <stdlib.h>
@@ -18,6 +20,7 @@ static int x=4,y=2,goal=15,points,prev;
 static uint32_t last;
 static MareaInput input;
 void disconnect_controller(void){
+ board.valid=0;
  vr_clear(&pad);
  input=(MareaInput){0};
  prev=0;
@@ -33,13 +36,14 @@ int fs_open_custom(struct fs_file *f,const char *url){
  if(!strcmp(url,"/")||!strcmp(url,"/index.html")||!strcmp(url,"/index.htm")||!strcmp(url,"/ok")){
   serve(f,"HTTP/1.0 200 OK\r\nContent-Type: text/html; charset=utf-8\r\nConnection: close\r\nCache-Control: no-store\r\n\r\n<!doctype html><meta name=viewport content='width=device-width, initial-scale=1'><title>Marea PAN</title><h2>Conexion PAN correcta</h2><form onsubmit='location.href=String.fromCharCode(47)+this.elements[0].value;return false'><p>Introduce los 6 numeros del final de la URL de la tele.</p><input inputmode=numeric pattern='[0-9]{6}' maxlength=6 required> <button>Abrir mando</button></form>");return 1;
  }
- if(strcmp(url,route)==0){stage=3;serve(f,page);return 1;}
+ if(strcmp(url,route)==0){board.valid=0;stage=3;serve(f,page);return 1;}
  MareaInput next;
  if(strncmp(url,route,7)||!parse_input(&next,url+7)){
   serve(f,"HTTP/1.0 404 Not Found\r\nConnection: close\r\n\r\n");return 1;
  }
  input=next;
  int m=input.mask,u=input.u,v=input.v,mode=input.mode;
+ if(stage!=4)board.valid=0;
  stage=4;uint32_t now=btstack_run_loop_get_time_ms();
  if(now-last>750)prev=0;
  last=now;x=(u*8+500)/1000;y=(v*4+500)/1000;
@@ -62,7 +66,7 @@ int fs_open_custom(struct fs_file *f,const char *url){
  serve(f,out);f->flags|=FS_FILE_FLAGS_HEADER_PERSISTENT;f->pextension=out;return 1;
 }
 void fs_close_custom(struct fs_file *f){free(f->pextension);}
-void draw_game(void){
+void draw_game(uint32_t *fb,int width,int height){
  if(stage!=4)vr_clear(&pad);
  int live=!vr_expire(&pad,btstack_run_loop_get_time_ms());
  if(live)printf("\x1b[11;2H\x1b[36;1mMAREA   /   JUGADOR 1       PAN   /   LOCAL                \x1b[37;1m\n");
@@ -75,6 +79,7 @@ void draw_game(void){
  else printf("  TCP80 %d  HTTP %d   Prueba: http://192.168.7.1/ok        \n",tcp80,webhits);
  printf("\x1b[14;2HEstrellas: %-6d   Botones: %04X    %-10s\n\n",points,live?prev:0,live?"Activo":"En espera");
  if(nav.state){
+  board.valid=0;
   uint64_t id=launcher_target();
   unsigned code=(unsigned)id;
   printf("  MAREA  /  CANALES    %u de %u                                \n",nav.index+1,nav.count+1);
@@ -87,7 +92,8 @@ void draw_game(void){
   printf("\x1b[J");
   return;
  }
- for(int j=0;j<5;j++){
+ int graphical=width>=480 && !(width%2) && height>=464;
+ if(!graphical)for(int j=0;j<5;j++){
   printf("      ");
   for(int i=0;i<9;i++){
    int g=i+j*9==goal;
@@ -103,6 +109,10 @@ void draw_game(void){
     input.gyro[0],input.gyro[1],input.gyro[2],input.gravity?"si":"--",mp[0],mp[1],mp[2],mp[3],mp[4],mp[5]);
  }
   else printf("  Apunta con el dedo. A recoge, B reinicia. HOME: canales.\n");
+ if(graphical){
+  fflush(stdout);
+  paint_board(&board,fb,width,height,live?x+9*y:-1,goal);
+ }
 }
 void start_pan(void){
  btstack_memory_init();

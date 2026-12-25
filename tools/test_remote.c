@@ -1,6 +1,7 @@
 #include <assert.h>
 #include "../pan/virtual_remote.h"
 #include "../pan/session_qr.h"
+#include "../pan/board.h"
 
 static void test_qr(int secure){
     SessionQR qr;
@@ -15,6 +16,18 @@ static void test_qr(int secure){
 }
 
 int main(void){
+    static uint32_t screen[320*480];
+    BoardCache cache={0};
+    assert(!paint_board(&cache,screen,640,400,0,44));
+    assert(!paint_board(&cache,screen,639,480,0,44));
+    assert(paint_board(&cache,screen,640,480,0,44));
+    assert(screen[327*320+52+17]==0xc38ac32bu);
+    assert(screen[447*320+52+8*24+11]==0xc434c49bu);
+    assert(!screen[311*320+52] && !screen[462*320+52]);
+    assert(paint_board(&cache,screen,640,480,1,1));
+    assert(screen[327*320+52+17]!=0xc38ac32bu);
+    assert(screen[327*320+52+24+11]==0xc434c49bu);
+    assert(screen[327*320+52+24+17]==0xc38ac32bu);
     VirtualRemote v={0};RemoteReport out;uint8_t response[7];
     MareaInput i={.mask=16,.u=500,.v=500};
     assert(!vr_read(&v,&out));

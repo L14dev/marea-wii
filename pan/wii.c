@@ -14,7 +14,7 @@
 extern void start_pan(void);
 extern void poll_pan(void);
 extern void stop_pan(void);
-extern void draw_game(void);
+extern void draw_game(uint32_t *fb,int width,int height);
 extern int stage;
 char pin[8],route[10];
 static volatile int quit;
@@ -155,7 +155,7 @@ int main(void){
   else if(waiting){
    if(qr_protocol!=secure){qr_protocol=secure;qr_ready=session_qr(&qr,route,secure);}
    printf("  %s\n",qr_ready?"Conecta Bluetooth y escanea el QR. No compartas la pantalla.":"Escribe la URL completa en Safari.");
-  }else if(stage)draw_game();
+  }else if(stage)draw_game(fb,mode->fbWidth,mode->xfbHeight);
   fflush(stdout);
   if(waiting && qr_ready)paint_qr(&qr,fb,mode->fbWidth,mode->xfbHeight);
  }

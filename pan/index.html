@@ -87,6 +87,12 @@ body.day{color-scheme:light;background:linear-gradient(#effbff,#cce8f6);color:#1
 .day header svg{stroke:#007e80}
 @media(prefers-reduced-motion:no-preference){dialog[open]{animation:rise .18s ease-out}@keyframes rise{from{opacity:0;transform:translateY(12px)}}#main{transition:opacity .2s}}
 #intro{max-width:min(85vw,360px);line-height:1.45}#intro button{padding:12px}
+#main.lefty .group:first-child{flex-direction:row-reverse}
+#main.compact .switch button{width:clamp(36px,min(14vw,9dvh),60px);font-size:19px;top:0}
+#presets{border:1px solid #598095;border-radius:16px;padding:10px;min-width:0}
+#presets input,#presets select{width:100%;padding:9px;font:inherit;font-size:16px;border-radius:10px;margin:4px 0}
+#presets input{user-select:text;-webkit-user-select:text;touch-action:auto}
+#presetStatus{display:block;font-size:13px;line-height:1.4}
 </style>
 <main id="main">
 <header><strong><svg width="30" height="26" viewBox="0 0 32 28" fill="none" stroke="#52efd4" stroke-width="4" stroke-linecap="round"><path d="M3 13Q9 2 16 10T29 7M3 22Q9 11 16 19T29 16"/></svg>Marea</strong><small id="status">Solo navegador</small><button id="options">Ajustes</button></header>
@@ -115,6 +121,14 @@ body.day{color-scheme:light;background:linear-gradient(#effbff,#cce8f6);color:#1
 <p><label><input id="swap" type="checkbox"> Intercambiar A y B</label></p>
 <p><label><input id="fine" type="checkbox"> Precisión en los sticks</label></p>
 <p><label><input id="invert" type="checkbox"> Invertir vertical del sensor</label></p>
+<p><label><input id="lefty" type="checkbox"> A y B a la izquierda</label></p>
+<p><label><input id="compact" type="checkbox"> Botones A y B compactos</label></p>
+<fieldset id="presets"><legend>Mis configuraciones</legend>
+<label>Nombre del juego o práctica<input id="presetName" maxlength="28" autocomplete="off" placeholder="Ej. Puntería"></label>
+<button id="storePreset">Guardar copia</button>
+<select id="presetList" aria-label="Configuraciones guardadas"></select>
+<button id="loadPreset">Aplicar</button><button id="dropPreset">Eliminar</button>
+<output id="presetStatus" role="status"></output></fieldset>
 <p id="battery"></p>
 <p><label>Movimiento <select id="mode"><option value="orientation">Orientación</option><option value="gyro">Giroscopio experimental</option></select></label></p>
 <p><label>Sensibilidad <input id="sensitivity" type="range" min="0.25" max="3" step="0.05"></label></p><p id="notice"></p><button class="chosen" id="close">Volver al mando</button></dialog>
@@ -424,17 +438,28 @@ $('buzz').disabled=!navigator.vibrate;
 $('buzz').onclick=()=>{vibe=!vibe;savePrefs();$('buzz').textContent='Vibración · '+(vibe?'Sí':'No');if(vibe)navigator.vibrate(90)};
 $('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{$('notice').textContent='Este navegador no permite pantalla completa.'}};
 $('sleep').onclick=()=>{paused=true;reset();$('settings').close();$('main').inert=true;$('main').style.opacity='.35';let b=document.createElement('button');b.textContent='Reactivar mando';b.style='position:fixed;top:45%;left:50%;transform:translateX(-50%)';document.body.append(b);b.onclick=()=>{b.remove();paused=false;$('main').inert=false;$('main').style.opacity=1}};
-$('sensitivity').value=sensitivity;$('sensitivity').oninput=e=>{sensitivity=Number(e.target.value);try{localStorage.setItem('marea.sensitivity',sensitivity)}catch{}};
-const prefKey=bridge?'marea.bridge.v6':'marea.pan.v6';
+$('sensitivity').value=sensitivity;$('sensitivity').oninput=e=>{sensitivity=Number(e.target.value)};
+const prefKey=bridge?'marea.bridge.v6':'marea.pan.v8';
+function layout(){
+ for(const id of ['lefty','compact'])$('main').classList.toggle(id,$(id).checked===true)
+}
+function currentPrefs(){
+ return {profile,dead,sensitivity,lefty:$('lefty').checked,compact:$('compact').checked,fine:$('fine').checked,invert:$('invert').checked,swap:$('swap').checked,mode:$('mode').value,theme:$('theme').value,muted,vibe}
+}
 function savePrefs(){
  try{
-  localStorage.setItem(prefKey,JSON.stringify({profile,dead,fine:$('fine').checked,invert:$('invert').checked,swap:$('swap').checked,mode:$('mode').value,theme:$('theme').value,muted,vibe}))
+  localStorage.setItem(prefKey,JSON.stringify(currentPrefs()))
  }catch{$('notice').textContent='Este navegador no permite guardar preferencias.'}
 }
 function restorePrefs(){
  let p;
- try{p=JSON.parse(localStorage.getItem(prefKey))}catch{return}
+ try{p=JSON.parse(localStorage.getItem(prefKey)??(bridge?null:localStorage.getItem('marea.pan.v6')))}catch{return}
+ applyPrefs(p)
+}
+function applyPrefs(p){
  if(!p||typeof p!=='object')return;
+ if(Number.isFinite(p.sensitivity))$('sensitivity').value=sensitivity=Math.min(3,Math.max(.25,p.sensitivity));
+ $('lefty').checked=p.lefty===true;$('compact').checked=p.compact===true;layout();
  if(Number.isInteger(p.profile)&&p.profile>=0&&p.profile<=(bridge?3:2))selectProfile(p.profile);
  if(Number.isFinite(p.dead)&&p.dead>=0&&p.dead<=.4){
    dead=p.dead;$('dead').value=Math.round(dead*100);$('deadValue').textContent=$('dead').value+'%'
@@ -449,10 +474,44 @@ function restorePrefs(){
  if(navigator.vibrate)$('buzz').textContent='Vibración · '+(vibe?'Sí':'No')
 }
 $('theme').onchange=()=>document.body.classList.toggle('day',$('theme').value==='day');
-$('settings').onchange=savePrefs;
+$('settings').onchange=()=>{layout();savePrefs()};
 $('settings').onclose=savePrefs;
 $('nun').onclick=()=>{selectProfile((profile+1)%3);savePrefs()};
 restorePrefs();
+function setupPresets(){
+ const key=prefKey+'.presets',list=$('presetList'),name=$('presetName'),status=$('presetStatus');
+ let slots=[];
+ try{
+  const data=JSON.parse(localStorage.getItem(key)||'[]');
+  if(Array.isArray(data))slots=data.filter(s=>typeof s?.name==='string'&&s.prefs&&typeof s.prefs==='object').slice(0,12)
+ }catch{}
+ function render(index){
+  list.replaceChildren(...slots.map((s,i)=>new Option(s.name,String(i))));
+  if(slots.length)list.selectedIndex=Math.min(index,slots.length-1);
+  else list.add(new Option('Ninguna guardada'));
+  list.disabled=$('loadPreset').disabled=$('dropPreset').disabled=!slots.length
+ }
+ function commit(next,index,message){
+  try{localStorage.setItem(key,JSON.stringify(next))}catch{status.textContent='No se pudo guardar en este navegador.';return}
+  slots=next;render(index);name.value='';status.textContent=message
+ }
+ $('storePreset').onclick=()=>{
+  const label=name.value.trim();
+  if(!label||slots.some(s=>s.name===label)){status.textContent='Elige un nombre nuevo.';return}
+  if(slots.length>=12){status.textContent='Máximo 12 configuraciones.';return}
+  commit([...slots,{name:label,prefs:currentPrefs()}],slots.length,'Guardada: '+label)
+ };
+ $('loadPreset').onclick=()=>{
+  const slot=slots[list.selectedIndex];if(!slot)return;
+  stop();reset();applyPrefs(slot.prefs);savePrefs();status.textContent='Aplicada: '+slot.name+'. Si usas sensores, pulsa Movimiento.'
+ };
+ $('dropPreset').onclick=()=>{
+  const index=list.selectedIndex;
+  if(slots[index]&&confirm('¿Eliminar '+slots[index].name+'?'))commit(slots.filter((_,i)=>i!==index),index,'Configuración eliminada.')
+ };
+ render(0)
+}
+if(typeof Option==='function'&&$('presetList').replaceChildren)setupPresets();
 const steps=['1 / 3 · Desliza el dedo para apuntar. Pulsa A sobre la estrella de la TV.',
  window.isSecureContext?'2 / 3 · Pulsa Movimiento y permite los sensores. Deja el móvil quieto un segundo y pulsa Centrar.':'2 / 3 · HTTP permite el panel táctil. Para sensores prepara HTTPS en la SD y abre la dirección segura.',
  '3 / 3 · HOME abre el selector de Marea. Si sales, se corta PAN. Necesitarás otro mando.'];

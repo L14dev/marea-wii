@@ -29,10 +29,25 @@ with sync_playwright() as pw:
     page.tap("#options")
     page.select_option("#theme","day")
     page.select_option("#profile","2")
+    page.check("#lefty")
+    page.check("#compact")
+    page.fill("#presetName","Puntería")
+    page.tap("#storePreset")
+    page.fill("#presetName","Puntería")
+    page.tap("#storePreset")
+    assert page.locator("#presetList option").count()==1
+    page.uncheck("#lefty")
+    page.select_option("#profile","0")
     page.tap("#close")
     page.reload()
     page.wait_for_selector("#channels:visible")
-    assert page.locator("body.day #main.classic").count()==1
+    page.tap("#options")
+    page.tap("#loadPreset")
+    assert page.locator("body.day #main.classic.lefty.compact").count()==1
+    page.once("dialog",lambda dialog: dialog.accept())
+    page.tap("#dropPreset")
+    assert page.is_disabled("#loadPreset")
+    page.tap("#close")
     for w,h in [(390,844),(320,568),(844,390)]:
         page.set_viewport_size(dict(width=w,height=h))
         page.wait_for_timeout(250)
