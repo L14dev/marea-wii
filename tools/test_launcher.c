@@ -4,7 +4,14 @@
 #include "../pan/input.h"
 int main(void){
     RemoteReport r;
-    Input i;
+    MareaInput i={0};
+    uint8_t mp[6];
+    motion_plus(mp,&i);
+    assert(!memcmp(mp,(uint8_t[]){0,0,0,131,130,130},6));
+    i.gyro[0]=440;i.gyro[1]=-2000;i.gyro[2]=441;
+    motion_plus(mp,&i);
+    assert((mp[3]&3)==1 && (mp[4]&3)==0 && (mp[5]&3)==2);
+    assert(((mp[4]>>2)*256+mp[1])==2134);
     assert(parse_input(&i,"/k/0/500/500/0/0"));
     assert(parse_input(&i,"/k/512/500/500/100/-100/-20/40/2"));
     input_report(&r,&i);assert(!remote_keys(&r));

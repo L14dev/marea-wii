@@ -32,7 +32,8 @@ jobs:
           python3 prepare_tls.py
       - name: Test Mbed TLS with a verified OpenSSL client
         run: |
-          python3 -m pip install cryptography
+          python3 -m pip install cryptography pillow
+          python3 tools/channel_textures.py
           python3 tools/test_tls.py
           cp -r pan/mbedtls "$RUNNER_TEMP/host"
           host="$RUNNER_TEMP/host"

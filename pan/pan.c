@@ -15,7 +15,7 @@ int btstack_main(int argc,const char **argv);
 int stage,frames,arp,ip4,tcp80,udp67,ipv6,discover,offers,requests,acks,dherr,webhits;
 static int x=4,y=2,goal=15,points,prev;
 static uint32_t last;
-static Input input;
+static MareaInput input;
 static void serve(struct fs_file *f,const char *s){
  memset(f,0,sizeof *f);
  f->data=s;f->len=strlen(s);f->index=f->len;f->flags=FS_FILE_FLAGS_HEADER_INCLUDED;
@@ -26,12 +26,12 @@ int fs_open_custom(struct fs_file *f,const char *url){
   serve(f,"HTTP/1.0 200 OK\r\nContent-Type: text/html; charset=utf-8\r\nConnection: close\r\nCache-Control: no-store\r\n\r\n<!doctype html><meta name=viewport content='width=device-width, initial-scale=1'><title>Marea PAN</title><h2>Conexion PAN correcta</h2><form onsubmit='location.href=String.fromCharCode(47)+this.elements[0].value;return false'><p>Introduce los 6 numeros del final de la URL de la tele.</p><input inputmode=numeric pattern='[0-9]{6}' maxlength=6 required> <button>Abrir mando</button></form>");return 1;
  }
  if(strcmp(url,route)==0){stage=3;serve(f,page);return 1;}
- Input next;
-  if(strncmp(url,route,7)||!parse_input(&next,url+7)){
-   serve(f,"HTTP/1.0 404 Not Found\r\nConnection: close\r\n\r\n");return 1;
-  }
-  input=next;
-  int m=input.mask,u=input.u,v=input.v,mode=input.mode;
+ MareaInput next;
+ if(strncmp(url,route,7)||!parse_input(&next,url+7)){
+  serve(f,"HTTP/1.0 404 Not Found\r\nConnection: close\r\n\r\n");return 1;
+ }
+ input=next;
+ int m=input.mask,u=input.u,v=input.v,mode=input.mode;
  stage=4;uint32_t now=btstack_run_loop_get_time_ms();
  if(now-last>750)prev=0;
  last=now;x=(u*8+500)/1000;y=(v*4+500)/1000;
@@ -57,7 +57,7 @@ void draw_game(void){
   else printf("\x1b[11;2HNET %d  ARP %d  IPv4 %d  IPv6 %d        \n",frames,arp,ip4,ipv6);
  if(live)printf("  A recoge  /  B reinicia  /  HOME selector de Marea             \n");
   else printf("  DHCP %d  D %d  O %d  R %d  ACK %d  ERR %d       \n",udp67,discover,offers,requests,acks,dherr);
- if(!live){remote_report(&report,0,0,0,0);input=(Input){0};}
+ if(!live){remote_report(&report,0,0,0,0);input=(MareaInput){0};}
  const uint8_t *left=report.bytes+6,*right=report.bytes+9;
  if(live)printf("  HID 33 local %04X  IR (%4u,%3u) (%4u,%3u)               \n",remote_keys(&report),ir_x(left),ir_y(left),ir_x(right),ir_y(right));
  else printf("  TCP80 %d  HTTP %d   Prueba: http://192.168.7.1/ok        \n",tcp80,webhits);
@@ -85,7 +85,11 @@ void draw_game(void){
   printf("\n");
  }
  printf("  %-9s L %4d %4d    R %4d %4d             \n",input.mode==2?"Clasico":input.mode?"Nunchuk":"Wiimote",input.lx,input.ly,input.rx,input.ry);
- if(input.rotation)printf("  Giro %5d %5d %5d deg/s   ACC %s                  \n",input.gyro[0],input.gyro[1],input.gyro[2],input.gravity?"activo":"sin datos");
+ if(input.rotation){
+  uint8_t mp[6];motion_plus(mp,&input);
+  printf("  Giro %5d %5d %5d d/s  ACC %s  MP local %02X%02X%02X%02X%02X%02X    \n",
+    input.gyro[0],input.gyro[1],input.gyro[2],input.gravity?"si":"--",mp[0],mp[1],mp[2],mp[3],mp[4],mp[5]);
+ }
   else printf("  Apunta con el dedo. A recoge, B reinicia. HOME: canales.\n");
 }
 void start_pan(void){
