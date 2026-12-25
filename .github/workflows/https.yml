@@ -1,7 +1,7 @@
-name: Marea PAN 1.0 Gamma HTTPS
+name: Marea PAN 1.0 estable HTTPS
 on:
   push:
-    branches: ['experimental/gamma', 'main']
+    branches: ['experimental/stable', 'main']
     paths: ['pan/**', 'tools/**', 'docs/**', '.github/workflows/https.yml', 'RELEASE-DEV.md']
   workflow_dispatch:
 permissions:
@@ -11,8 +11,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
-      MAREA_VERSION: 1.0-gamma.1
-      MAREA_PACKAGE: Marea-PAN-1.0-gamma.1-SD.zip
+      MAREA_VERSION: 1.0.0
+      MAREA_PACKAGE: Marea-PAN-1.0.0-SD.zip
     steps:
       - uses: actions/checkout@v6
         with:
@@ -77,13 +77,13 @@ jobs:
           python3 tools/test_forwarder.py "dist/$MAREA_PACKAGE"
       - uses: actions/upload-artifact@v6
         with:
-          name: Marea-PAN-10-gamma
+          name: Marea-PAN-10-stable
           path: |
-            dist/Marea-PAN-1.0-gamma.1-SD.zip
+            dist/Marea-PAN-1.0.0-SD.zip
             pan/SD/apps/marea-pan/boot.dol
           if-no-files-found: error
       - name: Dolphin smoke test (isolated user, OCR only)
-        if: github.ref == 'refs/heads/experimental/gamma'
+        if: github.ref == 'refs/heads/experimental/stable'
         run: |
           docker run --rm --shm-size=1g -v "$PWD/pan/SD/apps/marea-pan/boot.dol:/demo.dol:ro" debian:trixie-slim bash -eu -c '
             export DEBIAN_FRONTEND=noninteractive

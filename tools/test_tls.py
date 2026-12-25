@@ -36,9 +36,9 @@ def check(tmp):
     assert b.read().startswith(b"GET /ok ")
     b.write(b"HTTP/1.1 200 OK\r\nContent-Length: 2\r\n\r\nOK")
     assert a.read().endswith(b"\r\n\r\nOK")
-    helper = Path(tmp)/"Preparar-HTTPS-Gamma.py"
+    helper = Path(tmp)/"Preparar-HTTPS-1.0.py"
     helper.write_bytes(Path(__file__).with_name("provision_tls.py").read_bytes())
-    app=Path(tmp)/"apps/marea-pan-gamma"
+    app=Path(tmp)/"apps/marea-pan-stable"
     app.mkdir(parents=True)
     (app/"boot.dol").touch()
     subprocess.run([sys.executable,str(helper)],check=True)

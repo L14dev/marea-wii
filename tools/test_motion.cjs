@@ -98,6 +98,8 @@ async function test(){
  ctx.fetch=async url=>{urls.push(url);throw Error('offline')};
  await run('send()');
  assert.equal(run('failures'),1);
+ run('diagnostics()');assert.equal(el('retry').disabled,false);
+ assert.match(el('diagnostic').textContent,/Intentos fallidos: 1/);
  await run('send()');
  assert.equal(urls.length,1);
  now+=250;
@@ -105,6 +107,8 @@ async function test(){
  await run('send()');
  assert.equal(urls[1],'/123456/k/0/500/500/0/0');
  assert.equal(run('failures'),0);
+ run('diagnostics()');assert.equal(el('retry').disabled,true);
+ assert.match(el('diagnostic').textContent,/Reconexiones: 1/);
  assert.equal(el('led').textContent,'● ○ ○ ○');
  assert.match(el('info').textContent,/FPS/);
  ctx.fetch=async()=>({ok:true,json:async()=>[4,2,15,0,1,1,2,65537,0x4c554c5a,0]});

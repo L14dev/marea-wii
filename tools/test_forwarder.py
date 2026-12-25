@@ -9,8 +9,8 @@ sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"pan/forwarder"))
 from target import checked_image
 
 with ZipFile(sys.argv[1]) as z:
-    app=z.read("apps/marea-pan-gamma/boot.dol")
-    shortcut=z.read("apps/marea-acceso-gamma/boot.dol")
+    app=z.read("apps/marea-pan-stable/boot.dol")
+    shortcut=z.read("apps/marea-acceso-stable/boot.dol")
 digest=checked_image(app)
 assert digest in shortcut
 for idx,val in [(0,0),(18,0x90000000),(36,len(app)),(54,0x80003f00),(56,0)]:
