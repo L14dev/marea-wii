@@ -1,6 +1,10 @@
 # Punto de continuación — Marea Wii
 
-## 25 de diciembre de 2026 · Beta 8 experimental
+## 25 de diciembre de 2026 · Beta 8 · Pre-release
+
+[Paquete](https://github.com/L14dev/marea-wii/releases/tag/pan-1.0-beta.8-51785995770-1) compilado desde `1165477` en [Actions 51785995770](https://github.com/L14dev/marea-wii/actions/runs/51785995770). Verificados ZIP, DOL y HTML. Dolphin: inicio y QR. Tablero en C, perfiles en Chrome con servidor simulado. Sin pruebas físicas. Se conserva Beta 7.
+
+## 25 de diciembre de 2026 · Primera compilación experimental de Beta 8
 
 - Rama `experimental/beta8` desde `5eee1cc`, sin modificar `main`. [Actions 51777087966](https://github.com/L14dev/marea-wii/actions/runs/51777087966) compiló `e856ca0` con devkitPPC. La descarga local está en `dist/beta8-51777087966/dist/`. No es una pre-release.
 - Dolphin: arranque del DOL principal y detección de URL de sesión en un QR de la pantalla emulada. Pruebas independientes de HTTP y HTTPS con URL fija, informes locales C, TLS, simulaciones JavaScript y Unicorn. [Guía y límites](docs/BETA8.md).

@@ -1,6 +1,8 @@
 # Cambios
 
-## 1.0 Beta 8 · Primera compilación experimental
+## 1.0 Beta 8 · 25 de diciembre de 2026
+
+- Tablero gráfico con actualización por casillas, 12 configuraciones locales y botones A/B compactos o a la izquierda.
 
 - QR local en la pantalla de espera, con selección de HTTP o HTTPS. Sin servicios externos al usar el mando.
 - Estado del mando local, modos de informe 0x30/31/33, indicadores de jugador y reinicio al cerrarse el enlace. Un solo jugador, sin control del menú original.

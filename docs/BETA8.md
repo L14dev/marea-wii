@@ -1,6 +1,12 @@
-# Beta 8 · Primera compilación experimental
+# Beta 8 · Pre-release
 
-El [artefacto Marea-PAN-10-beta8](https://github.com/L14dev/marea-wii/actions/runs/51777087966) incluye el ZIP de SD y una copia del DOL principal. GitHub puede exigir iniciar sesión para descargar artefactos. El ZIP que se extrae en la raíz de la SD es **`Marea-PAN-1.0-beta.8-SD.zip`**, no el contenedor de Actions. Su SHA-256 es `2f8ab88b1daffa804305fbd6b32f538f7cd90eebe6fedeb620dbd641c8c806a9`.
+[Descargar ZIP para SD](https://github.com/L14dev/marea-wii/releases/download/pan-1.0-beta.8-51785995770-1/Marea-PAN-1.0-beta.8-SD.zip) · [Notas](https://github.com/L14dev/marea-wii/releases/tag/pan-1.0-beta.8-51785995770-1) · [Actions](https://github.com/L14dev/marea-wii/actions/runs/51785995770)
+
+SHA-256 del ZIP: `cb8d8d6d88f1af0c39ad4c4987ced67e310eac30561e2914a7f3190503f8f970`.
+
+En Ajustes elige el tamaño y lado de A/B. Escribe un nombre y pulsa **Guardar copia**. Puedes guardar hasta 12 configuraciones por navegador y origen. HTTP y HTTPS no comparten datos. Selecciona una y pulsa **Aplicar**; si necesitas sensores, vuelve a pulsar Movimiento. No se detectan juegos automáticamente.
+
+El tablero de 9 × 5 muestra un aro turquesa y un objetivo amarillo. En resoluciones pequeñas se conserva el texto. Las pruebas en C comprueban posiciones y redibujado de casillas, no una partida en Dolphin.
 
 ## Conexión
 
