@@ -1,5 +1,7 @@
 # Marea Wii
 
+> **Pruebas en Wii real · 25 de diciembre de 2026.** L14dev confirmó que las versiones 1.0 Beta 1 a Beta 7 funcionaron en su consola. La Beta 8 todavía no se ha probado en esa Wii. La confirmación es de funcionamiento general, no una prueba individual de cada función.
+
 ![Marea Wii · Bluetooth PAN · Beta 8](docs/marea.svg)
 
 
@@ -17,9 +19,9 @@
 | Quiero… | Descarga | Qué se ha comprobado |
 | --- | --- | --- |
 | Probar el mando táctil con la versión que se usó en una Wii real | [0.5 dev para SD](https://github.com/L14dev/marea-wii/releases/download/pan-0.5-dev/Marea-PAN-0.5-dev-SD.zip) | El propietario confirmó el funcionamiento en su consola. |
-| Probar movimiento de tres ejes, guía y precisión | [1.0 Beta 7 para SD](https://github.com/L14dev/marea-wii/releases/download/pan-1.0-beta.7-51775010361-1/Marea-PAN-1.0-beta.7-SD.zip) | Compilación, paquete y pruebas automatizadas. Pendiente de prueba física. |
+| Probar movimiento de tres ejes, guía y precisión | [1.0 Beta 7 para SD](https://github.com/L14dev/marea-wii/releases/download/pan-1.0-beta.7-51775010361-1/Marea-PAN-1.0-beta.7-SD.zip) | Funcionamiento general confirmado en Wii real. |
 | Probar QR, tablero y configuraciones personalizadas | [1.0 Beta 8 para SD](https://github.com/L14dev/marea-wii/releases/download/pan-1.0-beta.8-51785995770-1/Marea-PAN-1.0-beta.8-SD.zip) | Compilación, paquete y pruebas automatizadas. Pendiente de prueba física. |
-| Probar el carrusel, los perfiles guardados y el acceso SD | [1.0 Beta 6 para SD](https://github.com/L14dev/marea-wii/releases/download/pan-1.0-beta.6-51582013118-1/Marea-PAN-1.0-beta.6-SD.zip) | Compilación, paquete y pruebas automatizadas. Pendiente de prueba física. |
+| Probar el carrusel, los perfiles guardados y el acceso SD | [1.0 Beta 6 para SD](https://github.com/L14dev/marea-wii/releases/download/pan-1.0-beta.6-51582013118-1/Marea-PAN-1.0-beta.6-SD.zip) | Funcionamiento general confirmado en Wii real. |
 | Experimentar con el menú original fuera de Homebrew | [Puente externo de la Beta 4](https://github.com/L14dev/marea-wii/releases/download/pan-1.0-beta.4-51576685454-1/Marea-Bridge-1.0-beta.4.zip) | Firmware compilado y puerto serie simulado. Requiere PC y ESP32 original. |
 
 ## Novedades de la Beta 8
