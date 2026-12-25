@@ -46,7 +46,7 @@ main:not(.classic) .conly,.classic #shake{display:none!important}
 #channels[hidden]{display:none}
 #channels b{color:#62f5d6;font-size:16px}
 #channels progress{width:100%;height:6px;accent-color:#62f5d6}
-/* Beta 8 · Marea */
+/* Gamma · Marea */
 body{background:radial-gradient(ellipse at 30% 0%,#174367,#09192e 68%);color-scheme:dark}
 header strong{display:flex;align-items:center;letter-spacing:-.7px}
 header strong:after{content:"β6";font-size:11px;letter-spacing:0;border-radius:20px;padding:3px 7px;background:#1a5262;color:#86ffeb;margin-left:7px}
@@ -112,7 +112,7 @@ body.day{color-scheme:light;background:linear-gradient(#effbff,#cce8f6);color:#1
 <footer><span id="led">○ ○ ○ ○</span><span id="read">B reinicia</span><button id="shake">Agitar</button></footer>
 </main>
 <dialog id="intro"><h2>Tu primer mando</h2><p id="guide"></p><button id="nextGuide" class="chosen">Siguiente</button> <button id="skipGuide">Omitir</button></dialog>
-<dialog id="settings"><button id="guideAgain">Guía inicial</button><h2>Marea 1.0 beta 8 · HTTPS</h2><p id="about">Modo de práctica en este dispositivo. La web no se empareja por Bluetooth con una Wii. Para la prueba Bluetooth PAN, abre la dirección que muestra Marea en Homebrew.</p>
+<dialog id="settings"><button id="guideAgain">Guía inicial</button><h2>Marea 1.0 Gamma · HTTPS</h2><p id="about">Modo de práctica en este dispositivo. La web no se empareja por Bluetooth con una Wii. Para la prueba Bluetooth PAN, abre la dirección que muestra Marea en Homebrew.</p>
 <p>En la Wii, HOME abre el selector de Marea. Al abrir un canal se corta PAN y necesitas otro mando. Desliza sobre la cuadrícula o usa la cruceta para apuntar. A recoge la estrella y B reinicia. Para calibrar el giroscopio, activa Movimiento, mantén el móvil quieto un segundo y pulsa Centrar. Agitar cambia la posición del objetivo.</p>
 <button id="audio">Sonido · Sí</button><button id="buzz">Vibración</button><button id="full">Pantalla completa</button><button id="sleep">Pausar mando</button>
 <p><label>Aspecto <select id="theme"><option value="night">Noche</option><option value="day">Día</option></select></label></p>
@@ -123,6 +123,9 @@ body.day{color-scheme:light;background:linear-gradient(#effbff,#cce8f6);color:#1
 <p><label><input id="invert" type="checkbox"> Invertir vertical del sensor</label></p>
 <p><label><input id="lefty" type="checkbox"> A y B a la izquierda</label></p>
 <p><label><input id="compact" type="checkbox"> Botones A y B compactos</label></p>
+<p><label><input id="eco" type="checkbox"> Ahorro: limitar envíos periódicos a 30 Hz</label></p>
+<p id="diagnostic">Esperando datos del mando…</p>
+<button id="retry">Reintentar conexión</button>
 <fieldset id="presets"><legend>Mis configuraciones</legend>
 <label>Nombre del juego o práctica<input id="presetName" maxlength="28" autocomplete="off" placeholder="Ej. Puntería"></label>
 <button id="storePreset">Guardar copia</button>
@@ -374,6 +377,15 @@ function packet(mask=m){
  return values.join('/')
 }
 let retryAt=0,failures=0,expired=false,fps=0,frames=0,frameStart=performance.now();
+let recovered=0;
+function intervalMs(settings,idle,eco){return settings?400:idle?250:eco?1000/30:0}
+function diagnostics(){
+ $('retry').disabled=!remote||expired||!failures;
+ $('diagnostic').textContent=!remote?'Práctica local':expired?'Sesión caducada. Escanea el nuevo QR.':failures?
+  'Sin respuesta · Intentos fallidos: '+failures+' · Comprueba Bluetooth':
+  (window.isSecureContext?'HTTPS':'HTTP')+' · '+Math.round(rtt)+' ms de ida y vuelta · Reconexiones: '+recovered
+}
+$('retry').onclick=wake;
 function frame(now){
  frames++;
  if(now-frameStart>=1000){fps=Math.round(frames*1000/(now-frameStart));frames=0;frameStart=now}
@@ -398,7 +410,7 @@ async function send(urgent=false){
  if(!r.ok)throw Error();
  const v=await r.json();
  if(!Array.isArray(v)||![4,10,12,13].includes(v.length)||!v.every(Number.isFinite))throw Error();
- if(failures){reset();base=null;lastInput=performance.now();failures=0;retryAt=0;rateAt=performance.now();acks=0;rate=0}
+ if(failures){recovered++;reset();base=null;lastInput=performance.now();failures=0;retryAt=0;rateAt=performance.now();acks=0;rate=0}
  rtt=performance.now()-sent;acks++;const elapsed=performance.now()-rateAt;if(elapsed>=1000){rate=acks*1000/elapsed;acks=0;rateAt=performance.now()} $('info').textContent='RTT '+Math.round(rtt)+' ms · '+rate.toFixed(0)+' resp/s · '+fps+' FPS';if(bridge){
    $('status').textContent=v[0]?'Wii · ESP32':'ESP32 · Sin Wii';
    if(v[1]&&!rumbling&&vibe)navigator.vibrate?.(60);
@@ -417,7 +429,7 @@ async function send(urgent=false){
    $('status').textContent=expired?'Código caducado':'Reconectando…';
    $('info').textContent=expired?'Abre la nueva URL de la televisión':'Revisa Bluetooth PAN · Reintento automático'
  }
- finally{clearTimeout(timer);busy=false;if(queue.length)send(true)}
+ finally{clearTimeout(timer);busy=false;if($('settings').open)diagnostics();if(queue.length)send(true)}
 }
 if(bridge){
  $('profile').add(new Option('MotionPlus experimental','3'));
@@ -428,9 +440,9 @@ if(remote){$('sensor').textContent=window.isSecureContext?'HTTPS · Pulsa Movimi
 if(bridge)$('about').textContent='Receptor externo ESP32. Usa el perfil Wiimote para apuntar. El estado Sin Wii indica que falta el enlace con la consola.';
 setInterval(()=>{if(!paused&&!channelState&&(!bridge||profile===0)&&(dx||dy||(m&15)))move(.035);if(!remote||document.hidden)return;
  const idle=!enabled&&!m&&!held.size&&!queue.length&&performance.now()-lastInput>5000;
- const interval=paused||$('settings').open?500:idle?200:0;
+ const interval=intervalMs(paused||$('settings').open,idle,$('eco').checked);
  if(performance.now()-last>=interval)send()},1000/60);
-$('options').onclick=()=>{reset();$('settings').showModal()};
+$('options').onclick=()=>{reset();diagnostics();$('settings').showModal()};
 $('close').onclick=()=>$('settings').close();
 $('audio').onclick=()=>{muted=!muted;savePrefs();$('audio').textContent='Sonido · '+(muted?'No':'Sí');beep(660)};
 $('buzz').textContent=navigator.vibrate?'Vibración · Sí':'Sin vibración disponible';
@@ -448,7 +460,7 @@ function currentPrefs(){
 }
 function savePrefs(){
  try{
-  localStorage.setItem(prefKey,JSON.stringify(currentPrefs()))
+  localStorage.setItem(prefKey,JSON.stringify({...currentPrefs(),eco:$('eco').checked}))
  }catch{$('notice').textContent='Este navegador no permite guardar preferencias.'}
 }
 function restorePrefs(){
@@ -458,6 +470,7 @@ function restorePrefs(){
 }
 function applyPrefs(p){
  if(!p||typeof p!=='object')return;
+ if(typeof p.eco==='boolean')$('eco').checked=p.eco;
  if(Number.isFinite(p.sensitivity))$('sensitivity').value=sensitivity=Math.min(3,Math.max(.25,p.sensitivity));
  $('lefty').checked=p.lefty===true;$('compact').checked=p.compact===true;layout();
  if(Number.isInteger(p.profile)&&p.profile>=0&&p.profile<=(bridge?3:2))selectProfile(p.profile);

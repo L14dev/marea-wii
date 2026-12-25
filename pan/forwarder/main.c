@@ -7,7 +7,7 @@
 #include "target.h"
 
 extern const u8 transfer_start[], transfer_end[];
-static const char path[]="sd:/apps/marea-pan-beta8/boot.dol";
+static const char path[]="sd:/apps/marea-pan-gamma/boot.dol";
 
 static int fail(const char *why){
     VIDEO_Init();
@@ -16,7 +16,7 @@ static int fail(const char *why){
     console_init(fb,20,20,mode->fbWidth,mode->xfbHeight,mode->fbWidth*VI_DISPLAY_PIX_SZ);
     VIDEO_Configure(mode);VIDEO_SetNextFramebuffer(fb);
     VIDEO_SetBlack(FALSE);VIDEO_Flush();VIDEO_WaitVSync();
-    printf("\x1b[2J\x1b[3;3HMarea / Acceso SD\n\n  %s\n  %s\n  Vuelve a extraer el ZIP de la Beta 8.\n",why,path);
+    printf("\x1b[2J\x1b[3;3HMarea / Acceso SD\n\n  %s\n  %s\n  Vuelve a extraer el ZIP de la Gamma.\n",why,path);
     fflush(stdout);sleep(5);return 1;
 }
 

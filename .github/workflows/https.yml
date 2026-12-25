@@ -1,7 +1,7 @@
-name: Marea PAN 1.0 beta 8 HTTPS
+name: Marea PAN 1.0 Gamma HTTPS
 on:
   push:
-    branches: ['experimental/beta8', 'main']
+    branches: ['experimental/gamma', 'main']
     paths: ['pan/**', 'tools/**', 'docs/**', '.github/workflows/https.yml', 'RELEASE-DEV.md']
   workflow_dispatch:
 permissions:
@@ -11,8 +11,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
-      MAREA_VERSION: 1.0-beta.8
-      MAREA_PACKAGE: Marea-PAN-1.0-beta.8-SD.zip
+      MAREA_VERSION: 1.0-gamma.1
+      MAREA_PACKAGE: Marea-PAN-1.0-gamma.1-SD.zip
     steps:
       - uses: actions/checkout@v6
         with:
@@ -77,13 +77,13 @@ jobs:
           python3 tools/test_forwarder.py "dist/$MAREA_PACKAGE"
       - uses: actions/upload-artifact@v6
         with:
-          name: Marea-PAN-10-beta8
+          name: Marea-PAN-10-gamma
           path: |
-            dist/Marea-PAN-1.0-beta.8-SD.zip
+            dist/Marea-PAN-1.0-gamma.1-SD.zip
             pan/SD/apps/marea-pan/boot.dol
           if-no-files-found: error
       - name: Dolphin smoke test (isolated user, OCR only)
-        if: github.ref == 'refs/heads/experimental/beta8'
+        if: github.ref == 'refs/heads/experimental/gamma'
         run: |
           docker run --rm --shm-size=1g -v "$PWD/pan/SD/apps/marea-pan/boot.dol:/demo.dol:ro" debian:trixie-slim bash -eu -c '
             export DEBIAN_FRONTEND=noninteractive
@@ -103,6 +103,7 @@ jobs:
               echo "Session QR detected in Dolphin"
             else
               echo "No session QR detected in Dolphin"
+              exit 1
             fi
             convert /tmp/screen.png -colorspace Gray -negate -resize 200% /tmp/text.png
             tesseract /tmp/text.png /tmp/ocr --psm 6 2>/dev/null

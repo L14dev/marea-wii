@@ -129,14 +129,17 @@ int main(void){
   if(nav.state!=PLAY && (now-nav.last>750 || stage==5 || fault))nav_cancel(&nav);
   if(now-last<(stage==4?33u:150u))continue;
   last=now;
-  int waiting=!fault && stage!=4 && mode->xfbHeight>=QR_SIDE+200 && mode->fbWidth>=QR_SIDE;
+  extern int controller_absent(void);
+  int absent=controller_absent();
+  int waiting=!fault && (stage!=4 || absent) && mode->xfbHeight>=QR_SIDE+200 && mode->fbWidth>=QR_SIDE;
+  int repaint=showing!=waiting;
   if(showing!=waiting){
    printf("\x1b[11;0H\x1b[J");
    showing=waiting;
   }
   int secure=0;
   const char *states[]={"Iniciando adaptador","Visible: Marea PAN","Red PAN abierta","Mando web cargado","Datos del mando recibidos","Red cerrada","Error de enlace PAN","Enlace Bluetooth sin PAN"};
-  printf("\x1b[4;2H%-32s RX %u    \n",states[stage],rx);
+  printf("\x1b[4;2H%-32s RX %u    \n",absent?"Sin datos: reconecta el mando":states[stage],rx);
   printf("  Ajustes > Bluetooth > Marea PAN   PIN %s\n",pin);
 #ifdef MAREA_TLS
   extern int tls_configured; extern const char *tls_status;
@@ -153,11 +156,11 @@ int main(void){
   else printf("                                                \n");
   if(fault)printf("  Error de transporte USB %d         \n",fault);
   else if(waiting){
-   if(qr_protocol!=secure){qr_protocol=secure;qr_ready=session_qr(&qr,route,secure);}
+   if(qr_protocol!=secure){repaint=1;qr_protocol=secure;qr_ready=session_qr(&qr,route,secure);}
    printf("  %s\n",qr_ready?"Conecta Bluetooth y escanea el QR. No compartas la pantalla.":"Escribe la URL completa en Safari.");
   }else if(stage)draw_game(fb,mode->fbWidth,mode->xfbHeight);
   fflush(stdout);
-  if(waiting && qr_ready)paint_qr(&qr,fb,mode->fbWidth,mode->xfbHeight);
+  if(waiting && qr_ready && repaint)paint_qr(&qr,fb,mode->fbWidth,mode->xfbHeight);
  }
  if(!fault){
   stop_pan();

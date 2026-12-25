@@ -13,6 +13,10 @@ const ctx = vm.createContext({
 const run = code => vm.runInContext(code,ctx);
 run(src);
 async function test(){
+ assert.equal(run('intervalMs(false,false,true)'),1000/30);
+ assert.equal(run('intervalMs(false,false,false)'),0);
+ assert.equal(run('intervalMs(true,true,true)'),400);
+ assert.equal(run('intervalMs(false,true,false)'),250);
  await el('motion').onclick();
  assert.match(el('sensor').textContent,/HTTPS/);
  ctx.window.isSecureContext=true;
@@ -117,6 +121,8 @@ async function test(){
  ctx.fetch=async()=>({status:404});
  await run('send()');
  assert.equal(run('expired'),true);
+ run('diagnostics()');assert.equal(el('retry').disabled,true);
+ assert.match(el('diagnostic').textContent,/caducada/);
  run('selectProfile(2);rx=0.5;ry=-1;dx=-0.75;dy=0.25');
  assert.equal(run('packet(16384)'), '16384/500/500/-75/25/50/-100/2');
  assert.equal(run('axis(0.1,0)[0]'),0);

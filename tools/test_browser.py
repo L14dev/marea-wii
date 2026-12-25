@@ -31,6 +31,7 @@ with sync_playwright() as pw:
     page.select_option("#profile","2")
     page.check("#lefty")
     page.check("#compact")
+    page.check("#eco")
     page.fill("#presetName","Puntería")
     page.tap("#storePreset")
     page.fill("#presetName","Puntería")
@@ -43,6 +44,7 @@ with sync_playwright() as pw:
     page.wait_for_selector("#channels:visible")
     page.tap("#options")
     page.tap("#loadPreset")
+    assert page.is_checked("#eco") and 'ms' in page.inner_text('#diagnostic')
     assert page.locator("body.day #main.classic.lefty.compact").count()==1
     page.once("dialog",lambda dialog: dialog.accept())
     page.tap("#dropPreset")

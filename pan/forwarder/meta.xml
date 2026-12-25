@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <app version="1">
- <name>Marea · Acceso SD 8</name>
+ <name>Marea · Acceso SD Gamma</name>
  <coder>Marea</coder>
- <version>1.0-beta.8</version>
+ <version>1.0-gamma.1</version>
  <short_description>Inicio experimental desde la SD</short_description>
- <long_description>Comprueba el DOL de Marea PAN 1.0 Beta 8 antes de iniciarlo. Requiere apps/marea-pan-beta8/boot.dol en la SD. No instala canales.</long_description>
+ <long_description>Comprueba el DOL de Marea PAN 1.0 Gamma antes de iniciarlo. Requiere apps/marea-pan-gamma/boot.dol en la SD. No instala canales.</long_description>
 </app>

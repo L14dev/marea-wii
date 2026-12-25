@@ -19,6 +19,9 @@ int stage,frames,arp,ip4,tcp80,udp67,ipv6,discover,offers,requests,acks,dherr,we
 static int x=4,y=2,goal=15,points,prev;
 static uint32_t last;
 static MareaInput input;
+int controller_absent(void){
+ return stage==4 && btstack_run_loop_get_time_ms()-last>=3000u;
+}
 void disconnect_controller(void){
  board.valid=0;
  vr_clear(&pad);
@@ -43,7 +46,7 @@ int fs_open_custom(struct fs_file *f,const char *url){
  }
  input=next;
  int m=input.mask,u=input.u,v=input.v,mode=input.mode;
- if(stage!=4)board.valid=0;
+ if(stage!=4 || controller_absent())board.valid=0;
  stage=4;uint32_t now=btstack_run_loop_get_time_ms();
  if(now-last>750)prev=0;
  last=now;x=(u*8+500)/1000;y=(v*4+500)/1000;
