@@ -1,5 +1,25 @@
 # Cambios
 
+## 1.0 Beta 7 · 25 de diciembre de 2026
+
+- Sensores de tres ejes por PAN, calibración con comprobación de estabilidad, inversión vertical y puntero IR simulado de mayor recorrido. Informes locales 0x33 y MotionPlus, sin HID de sistema.
+- Precisión en sticks y separación de X/Y respecto de 1/2. Guía inicial, transición de diálogos y tonos por acción. Redibujado de TV más frecuente y consultas en reposo más espaciadas. Sin mediciones físicas.
+- Directorios SD y asistente independientes; verificación del emisor HTTPS cuando se conserva la raíz. Icono y banner propios con conversión TPL. No incluye WAD.
+- [Detalles y límites](docs/BETA7.md). Se mantiene el cierre de PAN al salir de Marea.
+
+## 1.0 Betas 1 a 6 · 24 de diciembre de 2026
+
+- [Beta 6](docs/BETA6.md): carrusel táctil, temas, preferencias y acceso SD ligado al DOL.
+- [Beta 5](docs/BETA5.md): selector y confirmación, botones e IR locales.
+- [Beta 4](docs/BETA4.md): Clásico y puente externo experimental PC/ESP32.
+- [Beta 3](docs/BETA3.md): calibración, reconexión y preparación de la SD.
+- [Beta 2](docs/SAFARI-BLUETOOTH-PAN.md): HTTPS opcional desde la Wii.
+- [Beta 1](docs/BETA.md): transiciones con coordenadas y HTTP persistente.
+
+## 0.6 browser y 0.5-dev · 23 y 24 de diciembre de 2026
+
+- Publicación de 0.5-dev y pruebas de Safari en 0.6. El propietario confirmó el táctil en Wii con 0.5-dev, no con Beta 7.
+
 ## 0.5-dev — 22 de diciembre de 2026
 
 - Recuperación de fuentes y correcciones de la construcción estable en pan/.

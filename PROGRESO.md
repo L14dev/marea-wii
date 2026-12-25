@@ -1,7 +1,17 @@
 # Punto de continuación — Marea Wii
 
-Fecha de cierre: 23 de diciembre de 2026 (Europe/Madrid).
-Desarrollo detenido por petición del propietario. No publicar ni continuar hasta que lo solicite.
+## 25 de diciembre de 2026 · Beta 7
+
+- Reanudado por solicitud del propietario desde `main` d13f4b1. Rama `experimental/beta7`. Se mantienen las ramas, respaldos y paquetes previos.
+- El primer intento 51774139271 detectó una colisión con el enumerador Input de BTstack. Corregido con MareaInput. En 51774600076 compilaron ambos DOL pero Dolphin terminó con error de bus. Tras ampliar la memoria compartida del contenedor y desactivar la salida de audio, la siguiente ejecución pasó. [Compilación de referencia](https://github.com/L14dev/marea-wii/actions/runs/51775010361) desde `7d9f660`. Etiqueta `pan-1.0-beta.7-51775010361-1`.
+- Pruebas locales: Node (movimiento, cola, canales, reconexión), Chrome con servidor simulado (390×844, 320×568 y 844×390), puente serie simulado, TLS 1.2 en memoria y conversión TPL. También se comprobó el rechazo de una raíz ajena y la persistencia de precisión e inversión. No equivalen a una conexión PAN real.
+- Actions: C con avisos como errores, TLS con OpenSSL, devkitPPC, ZIP, SHA-256, Unicorn y prueba de arranque. Verificados los nueve ficheros permitidos, coincidencia del DOL y presencia del HTML exacto. Artefactos locales en `dist/beta7-51775010361/`.
+- Dolphin arrancó el DOL principal en Linux y el OCR detectó texto de Marea en pantalla. No se probó PAN, el acceso SD completo ni un WAD en Dolphin.
+- [Guía y arquitectura](docs/BETA7.md). El selector no controla System Menu. Sin WAD, IOS modificado ni multijugador. Pendientes: Wii e iPhone físicos, tiempos de respuesta, batería, arranque completo del acceso SD y validación de canal nativo en emulación. No instalar componentes del sistema.
+
+## Historial hasta Beta 6
+
+Las restricciones de pausa y los resultados antiguos que siguen corresponden a cada fecha, no al estado de Beta 7.
 
 ## Continuación del 23 de diciembre
 
