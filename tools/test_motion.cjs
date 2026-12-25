@@ -97,10 +97,11 @@ async function test(){
  await run('send()');
  assert.equal(urls.length,1);
  now+=250;
- ctx.fetch=async url=>{urls.push(url);return {ok:true,json:async()=>[4,2,15,0]}};
+ ctx.fetch=async url=>{urls.push(url);return {ok:true,json:async()=>[4,2,15,0,0,0,0,0,0,0,0,0,1]}};
  await run('send()');
  assert.equal(urls[1],'/123456/k/0/500/500/0/0');
  assert.equal(run('failures'),0);
+ assert.equal(el('led').textContent,'● ○ ○ ○');
  assert.match(el('info').textContent,/FPS/);
  ctx.fetch=async()=>({ok:true,json:async()=>[4,2,15,0,1,1,2,65537,0x4c554c5a,0]});
  await run('send()');

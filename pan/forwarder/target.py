@@ -30,6 +30,6 @@ def checked_image(data):
 if __name__=="__main__":
     data=Path(sys.argv[1]).read_bytes()
     digest=checked_image(data)
-    if b"MAREA PAN 1.0-beta.7" not in data:raise ValueError("Wrong Marea version")
+    if b"MAREA PAN 1.0-beta.8" not in data:raise ValueError("Wrong Marea version")
     Path(sys.argv[2]).write_text(f"static const unsigned target_size={len(data)};\n"
         +"static const unsigned char target_sha256[32]={"+",".join(map(str,digest))+"};\n")

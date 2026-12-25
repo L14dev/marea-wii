@@ -46,7 +46,7 @@ main:not(.classic) .conly,.classic #shake{display:none!important}
 #channels[hidden]{display:none}
 #channels b{color:#62f5d6;font-size:16px}
 #channels progress{width:100%;height:6px;accent-color:#62f5d6}
-/* Beta 7 · Marea */
+/* Beta 8 · Marea */
 body{background:radial-gradient(ellipse at 30% 0%,#174367,#09192e 68%);color-scheme:dark}
 header strong{display:flex;align-items:center;letter-spacing:-.7px}
 header strong:after{content:"β6";font-size:11px;letter-spacing:0;border-radius:20px;padding:3px 7px;background:#1a5262;color:#86ffeb;margin-left:7px}
@@ -103,10 +103,10 @@ body.day{color-scheme:light;background:linear-gradient(#effbff,#cce8f6);color:#1
 <div class="conly" id="rightStick"><div id="rightKnob"></div></div><div class="switch"><button id="b" data-k="32">B</button><button id="a" data-k="16">A</button></div></div>
 <div class="group conly"><button data-k="8192">L</button><button data-k="16384">R</button></div><div class="group extra"><button class="nonly" data-k="2048">C</button><button data-k="64">−</button><button data-k="128" aria-label="Home">⌂</button><button data-k="256">+</button><button data-k="512">1</button><button data-k="1024">2</button><button class="nonly" data-k="4096">Z</button></div>
 </div>
-<footer><span id="led">● ○ ○ ○</span><span id="read">B reinicia</span><button id="shake">Agitar</button></footer>
+<footer><span id="led">○ ○ ○ ○</span><span id="read">B reinicia</span><button id="shake">Agitar</button></footer>
 </main>
 <dialog id="intro"><h2>Tu primer mando</h2><p id="guide"></p><button id="nextGuide" class="chosen">Siguiente</button> <button id="skipGuide">Omitir</button></dialog>
-<dialog id="settings"><button id="guideAgain">Guía inicial</button><h2>Marea 1.0 beta 7 · HTTPS</h2><p id="about">Modo de práctica en este dispositivo. La web no se empareja por Bluetooth con una Wii. Para la prueba Bluetooth PAN, abre la dirección que muestra Marea en Homebrew.</p>
+<dialog id="settings"><button id="guideAgain">Guía inicial</button><h2>Marea 1.0 beta 8 · HTTPS</h2><p id="about">Modo de práctica en este dispositivo. La web no se empareja por Bluetooth con una Wii. Para la prueba Bluetooth PAN, abre la dirección que muestra Marea en Homebrew.</p>
 <p>En la Wii, HOME abre el selector de Marea. Al abrir un canal se corta PAN y necesitas otro mando. Desliza sobre la cuadrícula o usa la cruceta para apuntar. A recoge la estrella y B reinicia. Para calibrar el giroscopio, activa Movimiento, mantén el móvil quieto un segundo y pulsa Centrar. Agitar cambia la posición del objetivo.</p>
 <button id="audio">Sonido · Sí</button><button id="buzz">Vibración</button><button id="full">Pantalla completa</button><button id="sleep">Pausar mando</button>
 <p><label>Aspecto <select id="theme"><option value="night">Noche</option><option value="day">Día</option></select></label></p>
@@ -383,13 +383,14 @@ async function send(urgent=false){
  if(r.status===404){expired=true;throw Error()}
  if(!r.ok)throw Error();
  const v=await r.json();
- if(!Array.isArray(v)||![4,10,12].includes(v.length)||!v.every(Number.isFinite))throw Error();
+ if(!Array.isArray(v)||![4,10,12,13].includes(v.length)||!v.every(Number.isFinite))throw Error();
  if(failures){reset();base=null;lastInput=performance.now();failures=0;retryAt=0;rateAt=performance.now();acks=0;rate=0}
  rtt=performance.now()-sent;acks++;const elapsed=performance.now()-rateAt;if(elapsed>=1000){rate=acks*1000/elapsed;acks=0;rateAt=performance.now()} $('info').textContent='RTT '+Math.round(rtt)+' ms · '+rate.toFixed(0)+' resp/s · '+fps+' FPS';if(bridge){
    $('status').textContent=v[0]?'Wii · ESP32':'ESP32 · Sin Wii';
    if(v[1]&&!rumbling&&vibe)navigator.vibrate?.(60);
    rumbling=!!v[1];return
  }
+ if(v.length===13)$('led').textContent=[1,2,4,8].map(bit=>v[12]&bit?'●':'○').join(' ');
  showChannels(v);
  if(channelState===4)return;
  gx=v[2]%9/8;gy=Math.floor(v[2]/9)/4;s=v[3];$('status').textContent='Wii · PAN';display()
@@ -398,6 +399,7 @@ async function send(urgent=false){
    retryAt=performance.now()+Math.min(4000,250*2**Math.min(4,failures-1));
    reset();queue=[];
    selectedId='';
+   $('led').textContent='○ ○ ○ ○';
    $('status').textContent=expired?'Código caducado':'Reconectando…';
    $('info').textContent=expired?'Abre la nueva URL de la televisión':'Revisa Bluetooth PAN · Reintento automático'
  }

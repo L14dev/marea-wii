@@ -11,11 +11,11 @@ from cryptography.hazmat.primitives.asymmetric import ec
 from cryptography.x509.oid import NameOID, ExtendedKeyUsageOID
 
 now = datetime.now(timezone.utc)
-installer = Path(__file__).name == "Preparar-HTTPS7.py"
+installer = Path(__file__).name == "Preparar-HTTPS8.py"
 base = Path(__file__).resolve().parent if installer else Path.cwd()
 out = base / "marea-private"
 if installer:
-    if not (base / "apps/marea-pan-beta7/boot.dol").is_file():
+    if not (base / "apps/marea-pan-beta8/boot.dol").is_file():
         sys.exit("Extrae el ZIP completo en la raiz de la SD antes de ejecutar.")
     if out.exists():
         if out.is_symlink() or not all((out/f).is_file() for f in ("server.der","key.der")):

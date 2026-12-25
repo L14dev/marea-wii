@@ -145,6 +145,8 @@ static void packet_handler (uint8_t packet_type, uint16_t channel, uint8_t *pack
                 /* @text BNEP_EVENT_CHANNEL_CLOSED is received when the connection gets closed.
                  */
                 case BNEP_EVENT_CHANNEL_CLOSED: stage=5;
+                    extern void disconnect_controller(void);
+                    disconnect_controller();
                     printf("BNEP channel closed\n");
                     break;
 

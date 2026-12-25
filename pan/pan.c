@@ -4,7 +4,8 @@
 #include "lwip/apps/fs.h"
 #include "page.h"
 #include "launcher.h"
-#include "input.h"
+#include "virtual_remote.h"
+static VirtualRemote pad;
 static RemoteReport report;
 #include <stdio.h>
 #include <stdlib.h>
@@ -16,6 +17,13 @@ int stage,frames,arp,ip4,tcp80,udp67,ipv6,discover,offers,requests,acks,dherr,we
 static int x=4,y=2,goal=15,points,prev;
 static uint32_t last;
 static MareaInput input;
+void disconnect_controller(void){
+ vr_clear(&pad);
+ input=(MareaInput){0};
+ prev=0;
+ nav_cancel(&nav);
+ nav.previous=0;
+}
 static void serve(struct fs_file *f,const char *s){
  memset(f,0,sizeof *f);
  f->data=s;f->len=strlen(s);f->index=f->len;f->flags=FS_FILE_FLAGS_HEADER_INCLUDED;
@@ -36,28 +44,32 @@ int fs_open_custom(struct fs_file *f,const char *url){
  if(now-last>750)prev=0;
  last=now;x=(u*8+500)/1000;y=(v*4+500)/1000;
  int pressed=m&~prev;prev=m;
- input_report(&report,&input);
+ vr_accept(&pad,&input,now);
+ vr_read(&pad,&report);
  if(!nav_input(&nav,remote_keys(&report),now)){
  if(mode!=2&&(pressed&8192))goal=(goal+17)%45;
  if((pressed&16)&&x+y*9==goal){goal=(goal+17)%45;points++;}
  if(pressed&32){goal=15;points=0;}
  }
+ uint8_t status[7];
+ vr_command(&pad,(uint8_t[]){0x15,0},2,status);
  char *out=malloc(320);if(!out)return 0;
  char body[144];
  uint64_t id=nav.state?launcher_target():0;
- int len=snprintf(body,sizeof body,"[%d,%d,%d,%d,%u,%u,%u,%u,%u,%u,%u,%u]",x,y,goal,points,
-   nav.state,nav.index,nav.count,(unsigned)(id>>32),(unsigned)id,nav.progress,(unsigned)neighbor_code(-1),(unsigned)neighbor_code(1));
+ int len=snprintf(body,sizeof body,"[%d,%d,%d,%d,%u,%u,%u,%u,%u,%u,%u,%u,%u]",x,y,goal,points,
+   nav.state,nav.index,nav.count,(unsigned)(id>>32),(unsigned)id,nav.progress,(unsigned)neighbor_code(-1),(unsigned)neighbor_code(1),(unsigned)(status[3]>>4));
  snprintf(out,320,"HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nCache-Control: no-store\r\nContent-Length: %d\r\n\r\n%s",len,body);
  serve(f,out);f->flags|=FS_FILE_FLAGS_HEADER_PERSISTENT;f->pextension=out;return 1;
 }
 void fs_close_custom(struct fs_file *f){free(f->pextension);}
 void draw_game(void){
- int live=stage==4&&btstack_run_loop_get_time_ms()-last<900;
+ if(stage!=4)vr_clear(&pad);
+ int live=!vr_expire(&pad,btstack_run_loop_get_time_ms());
  if(live)printf("\x1b[11;2H\x1b[36;1mMAREA   /   JUGADOR 1       PAN   /   LOCAL                \x1b[37;1m\n");
   else printf("\x1b[11;2HNET %d  ARP %d  IPv4 %d  IPv6 %d        \n",frames,arp,ip4,ipv6);
  if(live)printf("  A recoge  /  B reinicia  /  HOME selector de Marea             \n");
   else printf("  DHCP %d  D %d  O %d  R %d  ACK %d  ERR %d       \n",udp67,discover,offers,requests,acks,dherr);
- if(!live){remote_report(&report,0,0,0,0);input=(MareaInput){0};}
+ if(!live){vr_read(&pad,&report);input=(MareaInput){0};}
  const uint8_t *left=report.bytes+6,*right=report.bytes+9;
  if(live)printf("  HID 33 local %04X  IR (%4u,%3u) (%4u,%3u)               \n",remote_keys(&report),ir_x(left),ir_y(left),ir_x(right),ir_y(right));
  else printf("  TCP80 %d  HTTP %d   Prueba: http://192.168.7.1/ok        \n",tcp80,webhits);

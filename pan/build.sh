@@ -22,5 +22,5 @@ if [[ ${MAREA_TLS:-0} == 1 ]]; then
 fi
 $CC -I$B -I. -I$LIB/include -c wii.c -o wii.o
 $CC -I. -I$LIB/include -c launcher.c -o launcher.o
-$CC $INC -Wl,--gc-sections wii.o launcher.o pan.c service.c $S "${SRC[@]}" "${NET[@]}" "${EXTRA[@]}" "${LIBS[@]}" -L$LIB/lib/wii -logc -lm -o pan.elf
+$CC $INC -Wl,--gc-sections wii.o launcher.o pan.c qr/qrcodegen.c service.c $S "${SRC[@]}" "${NET[@]}" "${EXTRA[@]}" "${LIBS[@]}" -L$LIB/lib/wii -logc -lm -o pan.elf
 elf2dol pan.elf SD/apps/marea-pan/boot.dol
