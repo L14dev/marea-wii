@@ -4,8 +4,8 @@ from struct import unpack_from
 from zipfile import ZipFile, ZIP_DEFLATED
 import xml.etree.ElementTree as ET
 
-version=os.environ.get('MAREA_VERSION','1.0-beta.6')
-package=os.environ.get('MAREA_PACKAGE','Marea-PAN-1.0-beta.6-SD.zip')
+version=os.environ.get('MAREA_VERSION','1.0-beta.7')
+package=os.environ.get('MAREA_PACKAGE','Marea-PAN-1.0-beta.7-SD.zip')
 sd=Path('pan/SD')
 app=sd/'apps/marea-pan'
 data=(app/'boot.dol').read_bytes()
@@ -24,13 +24,14 @@ with ZipFile(Path('dist')/package,'w',ZIP_DEFLATED) as archive:
     shortcut=Path('pan/forwarder/boot.dol')
     raw=shortcut.read_bytes()
     assert hashlib.sha256(data).digest() in raw
-    assert b'sd:/apps/marea-pan-beta6/boot.dol' in raw
-    archive.write(shortcut,'apps/marea-acceso/boot.dol')
-    archive.write('pan/forwarder/meta.xml','apps/marea-acceso/meta.xml')
-    archive.write('pan/forwarder/icon.png','apps/marea-acceso/icon.png')
-    archive.write('tools/provision_tls.py','Preparar-HTTPS.py')
-    archive.write('pan/mbedtls/LICENSE', 'apps/marea-pan-beta6/LICENSE-MbedTLS.txt')
+    assert b'sd:/apps/marea-pan-beta7/boot.dol' in raw
+    assert ET.parse('pan/forwarder/meta.xml').findtext('version') == version
+    archive.write(shortcut,'apps/marea-acceso7/boot.dol')
+    archive.write('pan/forwarder/meta.xml','apps/marea-acceso7/meta.xml')
+    archive.write('pan/forwarder/icon.png','apps/marea-acceso7/icon.png')
+    archive.write('tools/provision_tls.py','Preparar-HTTPS7.py')
+    archive.write('pan/mbedtls/LICENSE', 'apps/marea-pan-beta7/LICENSE-MbedTLS.txt')
     for file in [app/'boot.dol', app/'icon.png', app/'meta.xml', sd/'LICENCIAS-Marea-PAN.txt']:
-        target = Path('apps/marea-pan-beta6')/file.name
+        target = Path('apps/marea-pan-beta7')/file.name
         archive.write(file,target)
 print('DOL y paquete SD validados; funcionamiento pendiente en hardware.')

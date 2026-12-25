@@ -124,7 +124,7 @@ int main(void){
   u32 now=hal_time_ms();
   if(nav.state==LEAVING && now-nav.started>=350)break;
   if(nav.state!=PLAY && (now-nav.last>750 || stage==5 || fault))nav_cancel(&nav);
-  if(now-last<100)continue;
+  if(now-last<(stage==4?33u:150u))continue;
   last=now;
   const char *states[]={"Iniciando adaptador","Visible: Marea PAN","Red PAN abierta","Mando web cargado","Datos del mando recibidos","Red cerrada","Error de enlace PAN","Enlace Bluetooth sin PAN"};
   printf("\x1b[4;2H%-32s RX %u    \n",states[stage],rx);

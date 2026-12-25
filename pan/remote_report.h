@@ -23,7 +23,7 @@ static inline void remote_report(RemoteReport *r, unsigned mask, int u, int v, i
     p[3]=128;p[4]=128;p[5]=154;
     memset(p+6,0xff,12);
     if(!live||u<0||u>1000||v<0||v>1000)return;
-    int x=512-(u-500)*7/10, y=384+(v-500)*5/10;
+    int x=512-(u-500)*4/5, y=384+(v-500)*7/10;
     ir_point(p+6,x-96,y);
     ir_point(p+9,x+96,y);
 }

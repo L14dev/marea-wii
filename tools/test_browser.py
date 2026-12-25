@@ -18,6 +18,7 @@ with sync_playwright() as pw:
     page.route("**/*",route)
     page.goto("https://marea.test/123456")
     page.set_default_timeout(4000)
+    for _ in range(3): page.tap("#nextGuide")
     page.wait_for_selector("#channels:visible")
     assert page.inner_text("#target")=="Homebrew Channel"
     for key,mask in [("#nextTile",256),("#prevTile",64),("#current",16)]:

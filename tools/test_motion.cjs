@@ -54,12 +54,12 @@ async function test(){
  const rotate=t=>events.devicemotion({timeStamp:t,rotationRate:{gamma:65,beta:0}});
  rotate(100);rotate(150);
  assert.match(el('sensor').textContent,/Giroscopio/);
- assert.equal(run('packet()'),'0/400/500/0/0');
+ assert.equal(run('packet()'),'0/400/500/0/0/0/0/0/0/65/0/999/999/999');
  rotate(500);
- assert.equal(run('packet()'),'0/400/500/0/0');
+ assert.equal(run('packet()'),'0/400/500/0/0/0/0/0/0/65/0/999/999/999');
  el('center').onclick();
  rotate(510);
- assert.equal(run('packet()'),'0/500/500/0/0');
+ assert.equal(run('packet()'),'0/500/500/0/0/0/0/0/0/65/0/999/999/999');
  timeout();
  assert.equal(run('enabled'),false);
  delete ctx.window.DeviceOrientationEvent;
@@ -85,6 +85,10 @@ async function test(){
    now+=20;
    events.devicemotion({timeStamp:now,rotationRate:{gamma:1.5,beta:1}})
  }
+ assert.equal(run('packet()'),'0/500/500/0/0/0/0/0/0/0/0/999/999/999');
+ events.devicemotion({timeStamp:now+20,rotationRate:{beta:1,gamma:1.5,alpha:40},accelerationIncludingGravity:{x:0,y:0,z:9.80665}});
+ assert.equal(run('packet()'),'0/500/500/0/0/0/0/0/0/0/40/0/0/100');
+ now+=201;
  assert.equal(run('packet()'),'0/500/500/0/0');
  let urls=[];
  ctx.fetch=async url=>{urls.push(url);throw Error('offline')};

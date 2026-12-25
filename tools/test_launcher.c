@@ -1,9 +1,20 @@
 #include <assert.h>
 #include <stdio.h>
 #include "../pan/launcher.h"
-#include "../pan/remote_report.h"
+#include "../pan/input.h"
 int main(void){
     RemoteReport r;
+    Input i;
+    assert(parse_input(&i,"/k/0/500/500/0/0"));
+    assert(parse_input(&i,"/k/512/500/500/100/-100/-20/40/2"));
+    input_report(&r,&i);assert(!remote_keys(&r));
+    assert(parse_input(&i,"/k/16/500/500/0/0/0/0/0/0/-2000/40/-100/0/100"));
+    input_report(&r,&i);
+    assert(i.gravity&&i.gyro[1]==-2000&&r.bytes[3]==102&&r.bytes[5]==154);
+    assert(!parse_input(&i,"/k/0/0/0/0/0/0/0/1/0/3"));
+    assert(!parse_input(&i,"/k/0/0/0/0/0/0/0/1/0/0/2001/0/0/0"));
+    assert(!parse_input(&i,"/k/0/0/0/0/0/0/0/1/0/0/1/999/0/0"));
+    assert(!parse_input(&i,"/k/0/0/0/0/0/0/0/1/0/0/1/999/999/999/"));
     remote_report(&r,16|128,500,500,1);
     assert(remote_keys(&r)==(NAV_HOME|NAV_A));
     const uint8_t expected[18]={0x33,0,0x88,128,128,154,160,128,0x54,96,128,0x64,255,255,255,255,255,255};
@@ -14,6 +25,7 @@ int main(void){
         assert(ir_x(r.bytes+9)-ir_x(r.bytes+6)==192);
         assert(ir_x(r.bytes+9)<1024 && ir_y(r.bytes+6)<768);
     }
+    assert(ir_x(r.bytes+6)==16 && ir_y(r.bytes+6)==34);
     remote_report(&r,0x7fff,500,500,0);
     assert(remote_keys(&r)==0);
     for(int i=6;i<18;i++)assert(r.bytes[i]==255);

@@ -1,5 +1,6 @@
 """Run privately on a PC with Python and cryptography. Never include these files in a release."""
 import secrets
+from cryptography.exceptions import InvalidSignature
 import sys
 from datetime import datetime, timedelta, timezone
 from ipaddress import ip_address
@@ -10,11 +11,11 @@ from cryptography.hazmat.primitives.asymmetric import ec
 from cryptography.x509.oid import NameOID, ExtendedKeyUsageOID
 
 now = datetime.now(timezone.utc)
-installer = Path(__file__).name == "Preparar-HTTPS.py"
+installer = Path(__file__).name == "Preparar-HTTPS7.py"
 base = Path(__file__).resolve().parent if installer else Path.cwd()
 out = base / "marea-private"
 if installer:
-    if not (base / "apps/marea-pan-beta6/boot.dol").is_file():
+    if not (base / "apps/marea-pan-beta7/boot.dol").is_file():
         sys.exit("Extrae el ZIP completo en la raiz de la SD antes de ejecutar.")
     if out.exists():
         if out.is_symlink() or not all((out/f).is_file() for f in ("server.der","key.der")):
@@ -30,6 +31,14 @@ if installer:
             sys.exit("IP de certificado incorrecta.")
         if not cert.not_valid_before_utc <= now < cert.not_valid_after_utc:
             sys.exit("Revisa el reloj o renueva el certificado.")
+        root_path = out / "root.cer"
+        if root_path.is_file():
+            ca = x509.load_der_x509_certificate(root_path.read_bytes())
+            try:
+                cert.verify_directly_issued_by(ca)
+            except (ValueError, InvalidSignature):
+                sys.exit("root.cer no corresponde al servidor. No instales ese perfil.")
+        print("Dias de vigencia:", (cert.not_valid_after_utc-now).days)
         paths = [out/f"r{i:03d}.bin" for i in range(128)]
         remaining = sum(f.is_file() and f.stat().st_size==64 for f in paths)
         if not any(f.exists() for f in paths):
@@ -71,5 +80,6 @@ ca = issue(root, True)
 for i in range(128):
     (out / f"r{i:03d}.bin").write_bytes(secrets.token_bytes(64))
 if installer:
+    print("Servidor listo: https://192.168.7.1/ (introduce el codigo de la TV).")
     print("Para el iPhone usa solo marea-private/root.cer. No compartas la carpeta.")
 print("SHA256 root.cer", ca.fingerprint(hashes.SHA256()).hex(":"))
