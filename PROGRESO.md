@@ -1,5 +1,14 @@
 # Punto de continuación — Marea Wii
 
+## [1.0.0 estable](https://github.com/L14dev/marea-wii/releases/tag/pan-1.0.0)
+
+- [Actions 51846056641](https://github.com/L14dev/marea-wii/actions/runs/51846056641), `0c16704`. Rutas SD independientes, versión visible corregida y pruebas del estado de reintento. Arranque y lectura del QR en Dolphin, no PAN ni acceso SD completo. Chrome con respuestas simuladas.
+- L14dev confirmó el funcionamiento general de las Betas 1 a 7 en Wii real. Beta 8, Gamma y 1.0.0 quedan pendientes de prueba física. Un jugador dentro de Marea, sin WAD ni control tras cambiar de título.
+
+## [1.0 Gamma 1](https://github.com/L14dev/marea-wii/releases/tag/pan-1.0-gamma.1)
+
+- [Actions 51787448354](https://github.com/L14dev/marea-wii/actions/runs/51787448354), `0acc587`. Diagnóstico, reintento manual, límite periódico opcional de 30 Hz y QR tras tres segundos sin controles. Sin mediciones de batería.
+
 ## 25 de diciembre de 2026 · Beta 8 · Pre-release
 
 [Paquete](https://github.com/L14dev/marea-wii/releases/tag/pan-1.0-beta.8-51785995770-1) compilado desde `1165477` en [Actions 51785995770](https://github.com/L14dev/marea-wii/actions/runs/51785995770). Verificados ZIP, DOL y HTML. Dolphin: inicio y QR. Tablero en C, perfiles en Chrome con servidor simulado. Sin pruebas físicas. Se conserva Beta 7.
