@@ -63,15 +63,15 @@ jobs:
       - name: Dolphin smoke test (isolated user, OCR only)
         if: github.ref == 'refs/heads/experimental/beta7'
         run: |
-          docker run --rm -v "$PWD/pan/SD/apps/marea-pan/boot.dol:/demo.dol:ro" debian:trixie-slim bash -eu -c '
+          docker run --rm --shm-size=1g -v "$PWD/pan/SD/apps/marea-pan/boot.dol:/demo.dol:ro" debian:trixie-slim bash -eu -c '
             export DEBIAN_FRONTEND=noninteractive
             apt-get update -qq
             apt-get install -yqq --no-install-recommends dolphin-emu xvfb xauth libgl1-mesa-dri imagemagick tesseract-ocr-eng tesseract-ocr fonts-dejavu-core >/dev/null
-            export LIBGL_ALWAYS_SOFTWARE=1
+            export LIBGL_ALWAYS_SOFTWARE=1 LANG=C.UTF-8
             Xvfb :99 -screen 0 1280x960x24 &
             export DISPLAY=:99
             mkdir -p /tmp/dolphin/Config
-            printf "[Analytics]\nPermissionAsked = True\nEnabled = False\n" >/tmp/dolphin/Config/Dolphin.ini
+            printf "[Analytics]\nPermissionAsked = True\nEnabled = False\n[DSP]\nBackend = No Audio Output\n[Core]\nGFXBackend = OGL\n" >/tmp/dolphin/Config/Dolphin.ini
             /usr/games/dolphin-emu -u /tmp/dolphin -b -e /demo.dol >/tmp/emulator.log 2>&1 &
             pid=$!
             sleep 18
@@ -79,6 +79,6 @@ jobs:
             import -window root /tmp/screen.png
             convert /tmp/screen.png -colorspace Gray -negate -resize 200% /tmp/text.png
             tesseract /tmp/text.png /tmp/ocr --psm 6 2>/dev/null
-            grep -Eiq "MAREA|Estrellas|Bluetooth experimental|Mando web" /tmp/ocr.txt || { tail /tmp/emulator.log; head -c 220 /tmp/ocr.txt | tr 0-9 X; exit 1; }
+            grep -Eiq "MAREA PAN|Estrellas|Bluetooth experimental|Mando web|RESET para salir|Ajustes.*Bluetooth" /tmp/ocr.txt || { tail /tmp/emulator.log; head -c 450 /tmp/ocr.txt | tr 0-9 X; exit 1; }
             echo "Marea text detected in Dolphin. No PAN or SD test."
           '
