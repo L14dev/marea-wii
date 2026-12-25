@@ -1,5 +1,11 @@
 # Punto de continuación — Marea Wii
 
+## 25 de diciembre de 2026 · Beta 8 experimental
+
+- Rama `experimental/beta8` desde `5eee1cc`, sin modificar `main`. [Actions 51777087966](https://github.com/L14dev/marea-wii/actions/runs/51777087966) compiló `e856ca0` con devkitPPC. La descarga local está en `dist/beta8-51777087966/dist/`. No es una pre-release.
+- Dolphin: arranque del DOL principal y detección de URL de sesión en un QR de la pantalla emulada. Pruebas independientes de HTTP y HTTPS con URL fija, informes locales C, TLS, simulaciones JavaScript y Unicorn. [Guía y límites](docs/BETA8.md).
+- Pendientes: lectura desde TV física, Safari y PAN real, rendimiento, integración fuera de Homebrew, perfiles por juego, multijugador y canal nativo. No se instaló nada en la consola.
+
 ## 25 de diciembre de 2026 · Beta 7
 
 - Reanudado por solicitud del propietario desde `main` d13f4b1. Rama `experimental/beta7`. Se mantienen las ramas, respaldos y paquetes previos.

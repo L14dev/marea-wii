@@ -1,6 +1,8 @@
 # Marea Wii
 
-![Marea Wii · Bluetooth PAN · Beta 7](docs/marea.svg)
+![Marea Wii · Bluetooth PAN · Beta 8 experimental](docs/marea.svg)
+
+> **Rama experimental — [Beta 8](docs/BETA8.md).** La primera compilación incorpora QR de sesión en TV y gestión local del estado del mando. [Artefacto de Actions](https://github.com/L14dev/marea-wii/actions/runs/51777087966). No es una release. Las descargas y los pasos de Beta 7 que siguen corresponden a la versión publicada, no al paquete experimental.
 
 **Usa tu iPhone como mando de Wii dentro de Marea.** La consola crea una red local por Bluetooth PAN y sirve el mando en Safari. Puedes apuntar con el dedo, probar distintos controles y seleccionar canales instalados. Durante el uso directo no necesitas Wi-Fi, Internet ni una app en el móvil.
 

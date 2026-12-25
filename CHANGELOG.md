@@ -1,5 +1,11 @@
 # Cambios
 
+## 1.0 Beta 8 · Primera compilación experimental
+
+- QR local en la pantalla de espera, con selección de HTTP o HTTPS. Sin servicios externos al usar el mando.
+- Estado del mando local, modos de informe 0x30/31/33, indicadores de jugador y reinicio al cerrarse el enlace. Un solo jugador, sin control del menú original.
+- Paquete SD y asistente independientes de Beta 7. [Pruebas y limitaciones](docs/BETA8.md).
+
 ## 1.0 Beta 7 · 25 de diciembre de 2026
 
 - Sensores de tres ejes por PAN, calibración con comprobación de estabilidad, inversión vertical y puntero IR simulado de mayor recorrido. Informes locales 0x33 y MotionPlus, sin HID de sistema.
