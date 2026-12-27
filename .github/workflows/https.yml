@@ -8,13 +8,17 @@ permissions:
   contents: read
 jobs:
   build:
-    name: ${{ github.ref_name == 'experimental/system-1.1' && 'WPAD 1.1 alpha' || 'Stable 1.0.1' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        wpad: ${{ fromJSON(github.ref_name == 'experimental/system-1.1' && '["0","1"]' || '["0"]') }}
+    name: ${{ matrix.wpad == '1' && 'WPAD 1.1 alpha' || 'Stable 1.0.1' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
-      MAREA_WPAD: ${{ github.ref_name == 'experimental/system-1.1' && '1' || '0' }}
-      MAREA_VERSION: ${{ github.ref_name == 'experimental/system-1.1' && '1.1.0-alpha1' || '1.0.1' }}
-      MAREA_PACKAGE: ${{ github.ref_name == 'experimental/system-1.1' && 'Marea-WPAD-1.1.0-alpha1-SD.zip' || 'Marea-PAN-1.0.1-SD.zip' }}
+      MAREA_WPAD: ${{ matrix.wpad }}
+      MAREA_VERSION: ${{ matrix.wpad == '1' && '1.1.0-alpha1' || '1.0.1' }}
+      MAREA_PACKAGE: ${{ matrix.wpad == '1' && 'Marea-WPAD-1.1.0-alpha1-SD.zip' || 'Marea-PAN-1.0.1-SD.zip' }}
     steps:
       - uses: actions/checkout@v6
         with:
@@ -88,7 +92,7 @@ jobs:
           python3 -m pip install unicorn==2.1.4
           python3 tools/test_forwarder.py "dist/$MAREA_PACKAGE"
       - name: Dolphin smoke test (isolated user, OCR only)
-        if: github.ref_name == 'experimental/patch-1.0.1' || env.MAREA_WPAD == '1'
+        if: github.ref_name == 'experimental/patch-1.0.1' || github.ref_name == 'experimental/system-1.1'
         run: |
           docker run --rm --shm-size=1g -e MAREA_WPAD -v "$PWD/pan/SD/apps/marea-pan/boot.dol:/demo.dol:ro" debian:trixie-slim bash -eu -c '
             export DEBIAN_FRONTEND=noninteractive

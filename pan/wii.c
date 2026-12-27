@@ -12,8 +12,10 @@
 #include "session_qr.h"
 #ifdef MAREA_WPAD
 #include "wpad/local.h"
+extern int test_local_requests(void);
 #endif
 
+extern void prepare_pan(void);
 extern void start_pan(void);
 extern void poll_pan(void);
 extern void stop_pan(void);
@@ -115,8 +117,10 @@ int main(void){
  console_init(fb,20,20,mode->fbWidth,mode->xfbHeight,mode->fbWidth*VI_DISPLAY_PIX_SZ);
  VIDEO_Configure(mode);VIDEO_SetNextFramebuffer(fb);VIDEO_SetBlack(FALSE);VIDEO_Flush();VIDEO_WaitVSync();
  if(mode->viTVMode&VI_NON_INTERLACE)VIDEO_WaitVSync();
+ prepare_pan();
 #ifdef MAREA_WPAD
  int check=local_start();
+ if(!check && !test_local_requests())check=14;
  if(check){
   printf("\x1b[2;2HWPAD TEST ERROR %d. RESET para salir.\n",check);
   fflush(stdout);

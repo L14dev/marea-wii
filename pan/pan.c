@@ -93,6 +93,33 @@ int fs_open_custom(struct fs_file *f,const char *url){
  serve(f,out);f->flags|=FS_FILE_FLAGS_HEADER_PERSISTENT;f->pextension=out;return 1;
 }
 void fs_close_custom(struct fs_file *f){free(f->pextension);}
+#ifdef MAREA_WPAD
+// Invoke lwIP's URL handler directly, before HCI is initialized. No session
+// exists yet. The sample route is replaced by the normal random route on boot.
+static int check_request(const char *path,const char *expected){
+ struct fs_file f={0};
+ if(!fs_open_custom(&f,path))return 0;
+ const char *body=strstr(f.data,"\r\n\r\n");
+ int ok=expected?body && !strncmp(f.data,"HTTP/1.1 200 ",13) && !strcmp(body+4,expected):
+                 !strncmp(f.data,"HTTP/1.0 404 ",13);
+ fs_close_custom(&f);
+ return ok;
+}
+int test_local_requests(void){
+ strcpy(route,"/sample");
+ int ok=check_request("/sample/k/16/1001/250/0/0",NULL) && !stage &&
+        check_request("/sample/k/16/750/250/0/0","[6,1,32,1,0,0,0,0,0,0,0,0,1]") &&
+        check_request("/sample/k/32/500/500/0/0","[4,2,15,0,0,0,0,0,0,0,0,0,1]") &&
+        check_request("/sample/k/128/500/500/0/0","[4,2,15,0,1,0,0,1,2,0,0,0,1]") &&
+        check_request("/sample/k/32/500/500/0/0","[4,2,15,0,0,0,0,0,0,0,0,0,1]");
+ disconnect_controller();
+ nav=(Navigator){0};
+ stage=webhits=last=points=0;
+ x=4;y=2;goal=15;
+ route[0]=0;
+ return ok;
+}
+#endif
 void draw_game(uint32_t *fb,int width,int height){
 #ifdef MAREA_WPAD
  if(stage!=4)local_close();
@@ -152,9 +179,11 @@ void draw_game(uint32_t *fb,int width,int height){
   paint_board(&board,fb,width,height,live?x+9*y:-1,goal);
  }
 }
-void start_pan(void){
+void prepare_pan(void){
  btstack_memory_init();
  btstack_run_loop_init(btstack_run_loop_embedded_get_instance());
+}
+void start_pan(void){
  hci_init(&wii_transport,NULL);
  hci_set_link_key_db(btstack_link_key_db_memory_instance());
  btstack_main(0,NULL);
