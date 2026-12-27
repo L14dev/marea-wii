@@ -1,5 +1,11 @@
 # Cambios
 
+## [1.1.0 Alpha 1 · 27 de diciembre de 2026](https://github.com/L14dev/marea-wii/releases/tag/pan-1.1.0-alpha1)
+
+- [WPAD local](docs/WPAD-1.1.md) con libogc 3.2.1 y enlace virtual en memoria. El tablero y el selector leen botones y puntero a través de la biblioteca. La sesión termina al cambiar de título.
+- Prueba al arrancar: calibración, 11 botones, centro y esquinas, pérdida de datos y reconexión, interacción con el manejador de URL. `WPAD TEST PASS` indica éxito con datos simulados. Pendiente de confirmación con Wii e iPhone.
+- Paquete independiente en `apps/marea-wpad-alpha1/`. La última estable sigue siendo 1.0.1. [Compilación de ambas variantes y Dolphin](https://github.com/L14dev/marea-wii/actions/runs/52124744479).
+
 ## [1.0.1 · 27 de diciembre de 2026](https://github.com/L14dev/marea-wii/releases/tag/pan-1.0.1)
 
 - Ajuste del giro según [WebKit para iOS](https://github.com/WebKit/WebKit/blob/main/Source/WebCore/platform/ios/DeviceMotionClientIOS.mm) y [orden de RotationRate](https://github.com/WebKit/WebKit/blob/main/Source/WebCore/dom/DeviceMotionData.h). Detección automática con selección manual, compensación de posición, inversión individual y ajuste de ejes. Un toque de cruceta mueve una casilla.

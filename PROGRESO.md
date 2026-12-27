@@ -1,5 +1,11 @@
 # Punto de continuación — Marea Wii
 
+## [1.1.0 Alpha 1 · WPAD local](docs/WPAD-1.1.md)
+
+- [Actions 52124744479](https://github.com/L14dev/marea-wii/actions/runs/52124744479) en `5cc8fb4`: devkitPPC, protocolo local, pruebas C, TLS y Dolphin para ambas variantes. Arranque de la alpha con `WPAD TEST PASS` y QR. Página de la alpha probada en Chrome a tres tamaños con respuestas simuladas. SHA-256 del ZIP: `0d3d4e85d8bc5e1ccd0d939ab8745a5eba42a078bfb7aac4ec812668a9d7c747`.
+- El canal 0 y las lecturas de WPAD son privados del DOL. El siguiente criterio de integración es observar una pulsación nueva y su liberación en un destino posterior a Marea conservando la conexión. El arranque de otro título sustituye al receptor de Broadway. No hay persistencia demostrada ni autorización para intervenir en componentes críticos.
+- Pendiente: probar físicamente el enlace del iPhone, las coordenadas `WPAD LOCAL` y la reconexión en esta versión. Mantener la 1.0.1 como estable.
+
 ## [1.0.1 · 27 de diciembre de 2026](https://github.com/L14dev/marea-wii/releases/tag/pan-1.0.1)
 
 - Ajuste del giro según [WebKit para iOS](https://github.com/WebKit/WebKit/blob/main/Source/WebCore/platform/ios/DeviceMotionClientIOS.mm) y [orden de RotationRate](https://github.com/WebKit/WebKit/blob/main/Source/WebCore/dom/DeviceMotionData.h). Detección automática con selección manual, compensación de posición, inversión individual y ajuste de ejes. Un toque de cruceta mueve una casilla.

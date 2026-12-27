@@ -19,11 +19,18 @@
 | Quiero… | Descarga | Qué se ha comprobado |
 | --- | --- | --- |
 | Usar la versión estable | [1.0.1 para SD](https://github.com/L14dev/marea-wii/releases/download/pan-1.0.1/Marea-PAN-1.0.1-SD.zip) | Compilación, arranque y QR en Dolphin. Pendiente en Wii real. |
+| Probar la lectura por WPAD dentro de Marea | [1.1.0 Alpha 1 para SD](https://github.com/L14dev/marea-wii/releases/download/pan-1.1.0-alpha1/Marea-WPAD-1.1.0-alpha1-SD.zip) · [Guía](docs/WPAD-1.1.md) | Dolphin con entradas simuladas: 11 botones, puntero, reconexión y selector propio. El móvil se desconecta al salir de Marea. |
 | Probar el mando táctil con la versión que se usó en una Wii real | [0.5 dev para SD](https://github.com/L14dev/marea-wii/releases/download/pan-0.5-dev/Marea-PAN-0.5-dev-SD.zip) | El propietario confirmó el funcionamiento en su consola. |
 | Probar movimiento de tres ejes, guía y precisión | [1.0 Beta 7 para SD](https://github.com/L14dev/marea-wii/releases/download/pan-1.0-beta.7-51775010361-1/Marea-PAN-1.0-beta.7-SD.zip) | Funcionamiento general confirmado en Wii real. |
 | Probar QR, tablero y configuraciones personalizadas | [1.0 Beta 8 para SD](https://github.com/L14dev/marea-wii/releases/download/pan-1.0-beta.8-51785995770-1/Marea-PAN-1.0-beta.8-SD.zip) | Compilación, paquete y pruebas automatizadas. Pendiente de prueba física. |
 | Probar el carrusel, los perfiles guardados y el acceso SD | [1.0 Beta 6 para SD](https://github.com/L14dev/marea-wii/releases/download/pan-1.0-beta.6-51582013118-1/Marea-PAN-1.0-beta.6-SD.zip) | Funcionamiento general confirmado en Wii real. |
 | Experimentar con el menú original fuera de Homebrew | [Puente externo de la Beta 4](https://github.com/L14dev/marea-wii/releases/download/pan-1.0-beta.4-51576685454-1/Marea-Bridge-1.0-beta.4.zip) | Firmware compilado y puerto serie simulado. Requiere PC y ESP32 original. |
+
+## Prueba de integración 1.1.0 Alpha 1
+
+La alpha usa las funciones de lectura `WPAD` de libogc dentro del programa. El control del menú original, la asignación de jugador del sistema y los juegos comerciales siguen pendientes. La [guía de prueba](docs/WPAD-1.1.md) describe las verificaciones en Dolphin y por qué cambiar de título cierra el receptor.
+
+Para probarla por separado, copia `apps/marea-wpad-alpha1/` a `SD:/apps/` y abre **Marea PAN 1.1.0-alpha1** desde Homebrew Channel. Conserva la estable y `marea-private`. `WPAD TEST PASS` corresponde a una prueba interna simulada. Comprueba después el indicador `WPAD LOCAL` al mover el dedo y pulsar A. [Resultados de compilación](https://github.com/L14dev/marea-wii/actions/runs/52124744479). Falta la prueba física.
 
 ## Novedades de la versión 1.0.1
 
