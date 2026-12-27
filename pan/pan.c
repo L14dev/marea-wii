@@ -72,7 +72,7 @@ void fs_close_custom(struct fs_file *f){free(f->pextension);}
 void draw_game(uint32_t *fb,int width,int height){
  if(stage!=4)vr_clear(&pad);
  int live=!vr_expire(&pad,btstack_run_loop_get_time_ms());
- if(live)printf("\x1b[11;2H\x1b[36;1mMAREA   /   JUGADOR 1       PAN   /   LOCAL                \x1b[37;1m\n");
+ if(live)printf("\x1b[11;2H\x1b[36;1mMAREA   /   MOVIL LOCAL     PAN   /   SIN NUMERO DE WII     \x1b[37;1m\n");
   else printf("\x1b[11;2HNET %d  ARP %d  IPv4 %d  IPv6 %d        \n",frames,arp,ip4,ipv6);
  if(live)printf("  A recoge  /  B reinicia  /  HOME selector de Marea             \n");
   else printf("  DHCP %d  D %d  O %d  R %d  ACK %d  ERR %d       \n",udp67,discover,offers,requests,acks,dherr);
@@ -89,7 +89,7 @@ void draw_game(uint32_t *fb,int width,int height){
   if(nav.index)printf("  Canal %c%c%c%c   %08X-%08X                            \n",code>>24,(code>>16)&255,(code>>8)&255,code&255,(unsigned)(id>>32),code);
   else printf("  Volver al menu original de Wii                              \n");
   printf("  Al salir, el movil se desconecta. Usa un mando real.        \n");
-  if(nav.state==BROWSE)printf("  -/+ cambiar    A seleccionar    B cancelar                  \n");
+  if(nav.state==BROWSE)printf("  Inclina y vuelve al centro o usa la cruceta. A elegir, B salir.\n");
   else if(nav.state==LEAVING)printf("  Cerrando PAN...                                             \n");
   else printf("  Manten + durante 1.5 s (%3u%%)    B cancelar                \n",nav.progress);
   printf("\x1b[J");

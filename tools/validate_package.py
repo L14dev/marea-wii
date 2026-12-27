@@ -4,8 +4,8 @@ from struct import unpack_from
 from zipfile import ZipFile, ZIP_DEFLATED
 import xml.etree.ElementTree as ET
 
-version=os.environ.get('MAREA_VERSION','1.0.0')
-package=os.environ.get('MAREA_PACKAGE','Marea-PAN-1.0.0-SD.zip')
+version=os.environ.get('MAREA_VERSION','1.0.1')
+package=os.environ.get('MAREA_PACKAGE','Marea-PAN-1.0.1-SD.zip')
 sd=Path('pan/SD')
 app=sd/'apps/marea-pan'
 data=(app/'boot.dol').read_bytes()

@@ -49,13 +49,13 @@ main:not(.classic) .conly,.classic #shake{display:none!important}
 /* 1.0 estable · Marea */
 body{background:radial-gradient(ellipse at 30% 0%,#174367,#09192e 68%);color-scheme:dark}
 header strong{display:flex;align-items:center;letter-spacing:-.7px}
-header strong:after{content:"1.0";font-size:11px;letter-spacing:0;border-radius:20px;padding:3px 7px;background:#1a5262;color:#86ffeb;margin-left:7px}
+header strong:after{content:"1.0.1";font-size:11px;letter-spacing:0;border-radius:20px;padding:3px 7px;background:#1a5262;color:#86ffeb;margin-left:7px}
 select{font:inherit;border:1px solid #6094ab;border-radius:10px;padding:7px 8px;max-width:65%}
 dialog label{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 dialog input{accent-color:#11afab}
 dialog h2{margin-bottom:10px}
 dialog p{margin:12px 0}
-#aim{transition:left 45ms linear,top 45ms linear}
+#led{letter-spacing:normal}
 #channels{pointer-events:auto;background:linear-gradient(140deg,#164366,#081d37);grid-template-rows:minmax(0,1fr) auto 5px;padding:7px;place-content:stretch;gap:6px}
 #rail{display:grid;grid-template-columns:22% 1fr 22%;gap:6px;min-height:0}
 #rail button{padding:3px;border-radius:14px;min-width:0;display:grid;align-content:center;justify-items:center;gap:3px;font-size:12px;background:#ffffff13;color:#d5ecff;border:1px solid #9edfff45}
@@ -109,10 +109,10 @@ body.day{color-scheme:light;background:linear-gradient(#effbff,#cce8f6);color:#1
 <div class="conly" id="rightStick"><div id="rightKnob"></div></div><div class="switch"><button id="b" data-k="32">B</button><button id="a" data-k="16">A</button></div></div>
 <div class="group conly"><button data-k="8192">L</button><button data-k="16384">R</button></div><div class="group extra"><button class="nonly" data-k="2048">C</button><button data-k="64">−</button><button data-k="128" aria-label="Home">⌂</button><button data-k="256">+</button><button data-k="512">1</button><button data-k="1024">2</button><button class="nonly" data-k="4096">Z</button></div>
 </div>
-<footer><span id="led">○ ○ ○ ○</span><span id="read">B reinicia</span><button id="shake">Agitar</button></footer>
+<footer><span id="led">Sin enlace</span><span id="read">B reinicia</span><button id="shake">Agitar</button></footer>
 </main>
 <dialog id="intro"><h2>Tu primer mando</h2><p id="guide"></p><button id="nextGuide" class="chosen">Siguiente</button> <button id="skipGuide">Omitir</button></dialog>
-<dialog id="settings"><button id="guideAgain">Guía inicial</button><h2>Marea 1.0.0 · Ajustes</h2><p id="about">Modo de práctica en este dispositivo. La web no se empareja por Bluetooth con una Wii. Para la prueba Bluetooth PAN, abre la dirección que muestra Marea en Homebrew.</p>
+<dialog id="settings"><button id="guideAgain">Guía inicial</button><h2>Marea 1.0.1 · Ajustes</h2><p id="about">Modo de práctica en este dispositivo. La web no se empareja por Bluetooth con una Wii. Para la prueba Bluetooth PAN, abre la dirección que muestra Marea en Homebrew.</p>
 <p>En la Wii, HOME abre el selector de Marea. Al abrir un canal se corta PAN y necesitas otro mando. Desliza sobre la cuadrícula o usa la cruceta para apuntar. A recoge la estrella y B reinicia. Para calibrar el giroscopio, activa Movimiento, mantén el móvil quieto un segundo y pulsa Centrar. Agitar cambia la posición del objetivo.</p>
 <button id="audio">Sonido · Sí</button><button id="buzz">Vibración</button><button id="full">Pantalla completa</button><button id="sleep">Pausar mando</button>
 <p><label>Aspecto <select id="theme"><option value="night">Noche</option><option value="day">Día</option></select></label></p>
@@ -120,7 +120,16 @@ body.day{color-scheme:light;background:linear-gradient(#effbff,#cce8f6);color:#1
 <p><label>Zona muerta <input type="range" min="0" max="40" value="12" id="dead"> <output id="deadValue">12%</output></label></p>
 <p><label><input id="swap" type="checkbox"> Intercambiar A y B</label></p>
 <p><label><input id="fine" type="checkbox"> Precisión en los sticks</label></p>
+<fieldset><legend>Puntero</legend>
+<p><label>Movimiento <select id="mode"><option value="orientation">Orientación</option><option value="gyro">Giroscopio</option></select></label></p>
+<p><label>Ejes del giroscopio <select id="axes"><option value="auto">Automático</option><option value="ios">iPhone (WebKit)</option><option value="standard">Estándar</option></select></label></p>
+<p><label><input id="swapXY" type="checkbox"> Intercambiar X e Y</label></p>
+<p><label><input id="invertX" type="checkbox"> Invertir horizontal del sensor</label></p>
 <p><label><input id="invert" type="checkbox"> Invertir vertical del sensor</label></p>
+<p><label>Sensibilidad <input id="sensitivity" type="range" min="0.25" max="3" step="0.05"></label></p>
+<button id="normalAxes">Restablecer ejes</button>
+<p>En HOME inclina para cambiar de canal y vuelve al centro antes de repetir. El móvil solo controla el selector de Marea. La Wii asigna los LED del mando físico.</p>
+</fieldset>
 <p><label><input id="lefty" type="checkbox"> A y B a la izquierda</label></p>
 <p><label><input id="compact" type="checkbox"> Botones A y B compactos</label></p>
 <p><label><input id="eco" type="checkbox"> Ahorro: limitar envíos periódicos a 30 Hz</label></p>
@@ -133,13 +142,46 @@ body.day{color-scheme:light;background:linear-gradient(#effbff,#cce8f6);color:#1
 <button id="loadPreset">Aplicar</button><button id="dropPreset">Eliminar</button>
 <output id="presetStatus" role="status"></output></fieldset>
 <p id="battery"></p>
-<p><label>Movimiento <select id="mode"><option value="orientation">Orientación</option><option value="gyro">Giroscopio experimental</option></select></label></p>
-<p><label>Sensibilidad <input id="sensitivity" type="range" min="0.25" max="3" step="0.05"></label></p><p id="notice"></p><button class="chosen" id="close">Volver al mando</button></dialog>
+<p id="notice"></p><button class="chosen" id="close">Volver al mando</button></dialog>
 <script>
 const $=id=>document.getElementById(id), clamp=v=>Math.min(1,Math.max(0,v)),held=new Map(),keys=[...document.querySelectorAll('[data-k]')];
 const bridge=false;
 let gyroAxes=[0,0,0],accel=null,sampledAt=-Infinity,biasZ=0;
-const vertical=()=>$('invert').checked?-1:1;
+const appleMotion=/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Mac/.test(navigator.platform)&&navigator.maxTouchPoints>1);
+function mappedRates(rate){
+ // iOS WebKit sends Core Motion x,y,z as alpha,beta,gamma. W3C uses z,x,y.
+ const mode=$('axes').value;
+ const ios=mode==='ios'||(mode!=='standard'&&appleMotion);
+ const {alpha,beta,gamma}=rate||{};
+ const [pitch,roll,yaw]=ios?[alpha,beta,gamma]:[beta,gamma,alpha];
+ if(!Number.isFinite(pitch)||!Number.isFinite(roll))return null;
+ return [pitch,roll,Number.isFinite(yaw)?yaw:0,Number.isFinite(yaw)]
+}
+const rad=Math.PI/180;
+const screenAngle=()=>screen.orientation?.angle??window.orientation??0;
+const wrap=a=>((a%360+540)%360)-180;
+function pointerAxes(u,v){
+ if($('swapXY').checked)[u,v]=[v,u];
+ return [$('invertX').checked?-u:u,$('invert').checked?-v:v]
+}
+function screenRates(rate,g,angle){
+ const a=angle*rad,c=Math.cos(a),s=Math.sin(a);
+ const pitch=c*rate[0]-s*rate[1],roll=s*rate[0]+c*rate[1];
+ // Horizontal motion follows the vertical in the room, even with the phone flat.
+ // iOS and Android use opposite gravity signs. Use magnitudes for an upright grip.
+ let yaw=roll;
+ if(rate[3]&&g&&[g.x,g.y,g.z].every(Number.isFinite)){
+  const up=Math.abs(s*g.x+c*g.y),face=Math.abs(g.z),len=Math.hypot(up,face);
+  if(len>4)yaw=(up*roll+face*rate[2])/len
+ }
+ return pointerAxes(-yaw,-pitch)
+}
+function screenPose(e,angle){
+ // Project the screen's right and top edges through Rz(alpha) Rx(beta) Ry(gamma).
+ const b=e.beta*rad,g=e.gamma*rad,a=angle*rad,c=Math.cos(a),s=Math.sin(a);
+ const cb=Math.cos(b),sb=Math.sin(b),cg=Math.cos(g),sg=Math.sin(g);
+ return [e.alpha+Math.atan2(c*sb*sg-s*cb,c*cg)/rad,Math.atan2(c*sb-s*cb*sg,cb*cg)/rad,angle]
+}
 let profile=0,rx=0,ry=0,dead=.12,rumbling=false;
 const remote=(location.protocol==='http:'||location.protocol==='https:')&&(bridge||/^\/[0-9]{6}\/?$/.test(location.pathname));
 const names=['↑','↓','←','→','A','B','−','HOME','+','1','2','C','Z','Agitar'];
@@ -158,12 +200,22 @@ function beep(hz){
  const a=ctx.createOscillator(),gain=ctx.createGain();a.frequency.value=hz;gain.gain.setValueAtTime(.045,ctx.currentTime);gain.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+.09);a.connect(gain);gain.connect(ctx.destination);a.start();a.stop(ctx.currentTime+.1)}catch{}
 }
 function place(){gx=.12+Math.random()*.76;gy=.18+Math.random()*.64}
+let nextPadStep=0;
+function stepPad(bits){
+ x=clamp(x+(!!(bits&8)-!!(bits&4))/8);
+ y=clamp(y+(!!(bits&2)-!!(bits&1))/4)
+}
 function update(){
  let mask=0;for(let k of held.values())mask|=k;
  if(mask===m)return;let hit=mask&~m;m=mask;
  keys.forEach(b=>b.classList.toggle('on',!!(m&+b.dataset.k)));
  if(hit)beep(hit&128?530:hit&16?440:330);
- if(remote){if(failures||expired){display();return}if(queue.length>=32){queue=[];$('status').textContent='Demasiados eventos; estado actualizado'}queue.push(packet());send(true)}
+ if(remote){
+  if(failures||expired){display();return}
+  if(!bridge&&!channelState&&(hit&15)){stepPad(hit);nextPadStep=performance.now()+280}
+  if(queue.length>=32){queue=[];$('status').textContent='Demasiados eventos; estado actualizado'}
+  queue.push(packet());send(true)
+ }
  else{
  if(hit&16){let r=$('field').getBoundingClientRect();if(Math.hypot((x-gx)*r.width,(y-gy)*r.height)<25){s++;place();beep(920)}}
  if(hit&32){s=0;x=y=.5;gx=.75;gy=.25}
@@ -195,7 +247,12 @@ for(const b of [...document.querySelectorAll('button[data-k]'),$('pad'),$('stick
  if(b.id==='pad')k=(Math.abs(u)>.27?(u>0?8:4):0)|(Math.abs(v)>.27?(v>0?2:1):0);
  if(b.id==='stick'||b.id==='rightStick'){
    const [sx,sy]=axis(u,v),right=b.id==='rightStick';
-   if(right){rx=sx;ry=sy}else{dx=sx;dy=sy}
+    if(right){rx=sx;ry=sy}else{dx=sx;dy=sy}
+    if(!right&&channelState===1){
+      const old=held.get(e.pointerId)||0;
+      if(Math.max(Math.abs(sx),Math.abs(sy))>.55)k= Math.abs(sx)>Math.abs(sy)?(sx>0?8:4):(sy>0?2:1);
+      else if(Math.max(Math.abs(sx),Math.abs(sy))>.3)k=old
+    }
    $(right?'rightKnob':'knob').style.transform='translate('+sx*58+'%,'+sy*58+'%)'
  }
  if(!channelState&&$('swap').checked&&(k===16||k===32))k=k===16?32:16;
@@ -225,17 +282,36 @@ if(navigator.getBattery)navigator.getBattery().then(b=>{
  const show=()=>$('battery').textContent='Batería del móvil · '+Math.round(b.level*100)+'%';
  show();b.addEventListener('levelchange',show)
 }).catch(()=>{});
-let biasX=0,biasY=0,still=[];
+let biasX=0,biasY=0,still=[],gyroAngle=null;
+let menuX=0,menuY=0,menuLatched=false;
+function resetTilt(){menuX=menuY=0;menuLatched=false;gyroTime=null;base=null}
+function point(u,v,relative){
+ if(channelState){
+  if(channelState!==1||m||failures||expired)return;
+  menuX=relative?menuX+u:u;menuY=relative?menuY+v:v;
+  const delta=Math.abs(menuX)>Math.abs(menuY)?menuX:menuY;
+  if(Math.abs(delta)<5)menuLatched=false;
+  if(Math.abs(delta)>=13&&!menuLatched){
+   menuLatched=true;
+   // Only navigation, never a confirmation or a long press of +.
+   tileKey(delta>0?8:4)
+  }
+  return
+ }
+ x=clamp((relative?x:.5)+u*sensitivity/65);
+ y=clamp((relative?y:.5)+v*sensitivity/48);
+ display()
+}
 $('center').onclick=()=>{
- gyroTime=null;base=latest;x=y=.5;
+ resetTilt();base=latest;x=y=.5;
  if(enabled&&gyroMode()){
    const fresh=still.filter(t=>performance.now()-t[0]<650);
    if(fresh.length>=8&&[1,2,3].every(i=>{
      const values=fresh.map(t=>t[i]);return Math.max(...values)-Math.min(...values)<1.2
    })&&fresh[fresh.length-1][0]-fresh[0][0]>=250){
      biasZ=fresh.reduce((sum,t)=>sum+t[3],0)/fresh.length;
-     biasX=fresh.reduce((sum,t)=>sum+t[1],0)/fresh.length;
-     biasY=fresh.reduce((sum,t)=>sum+t[2],0)/fresh.length;
+      biasX=fresh.reduce((sum,t)=>sum+t[1],0)/fresh.length;
+      biasY=fresh.reduce((sum,t)=>sum+t[2],0)/fresh.length;
      $('sensor').textContent='Giroscopio calibrado'
    }else $('sensor').textContent='Centrado · Para calibrar, mantén quieto y repite'
  }
@@ -267,6 +343,12 @@ function sample(label){
 }
 const gyroMode=()=>$('mode').value==='gyro';
 $('mode').onchange=stop;
+$('axes').onchange=stop;
+for(const id of ['invert','invertX','swapXY'])$(id).onchange=resetTilt;
+$('normalAxes').onclick=()=>{
+ $('axes').value='auto';$('invert').checked=$('invertX').checked=$('swapXY').checked=false;
+ $('sensitivity').value=sensitivity=1;stop();savePrefs();$('notice').textContent='Ejes restablecidos. Pulsa Movimiento y Centrar.'
+};
 function stop(){accel=null;sampledAt=-Infinity;biasZ=0;gyroAxes=[0,0,0];still=[];biasX=biasY=0;clearTimeout(sensorTimer);gyroTime=null;enabled=false;base=latest=null;$('motion').classList.remove('chosen');$('sensor').textContent='Control táctil'}
 $('motion').onclick=async()=>{
  if(enabled)return stop();
@@ -279,43 +361,39 @@ $('motion').onclick=async()=>{
  }
  let perms=await Promise.all(sensors.map(c=>c?.requestPermission?c.requestPermission():'granted'));
  if(perms.some(p=>p!=='granted'))throw Error();
- enabled=true;$('motion').classList.add('chosen');$('sensor').textContent='Esperando al sensor…';
+  resetTilt();enabled=true;$('motion').classList.add('chosen');$('sensor').textContent='Esperando al sensor…';
  sampleCount=0;watchSensor()
  }catch(error){stop();$('sensor').textContent=error.message==='secure-context'?'Movimiento requiere HTTPS de confianza. Usa el táctil.':'Permiso denegado. Pulsa Movimiento y permite el acceso.'}
 };
 addEventListener('deviceorientation',e=>{
  if(gyroMode()||!enabled||paused||$('settings').open||e.beta==null||e.gamma==null)return;
  if(!Number.isFinite(e.alpha)||!Number.isFinite(e.beta)||!Number.isFinite(e.gamma))return;
- const angle=screen.orientation?.angle??window.orientation??0;
- latest=[e.gamma,e.beta,e.alpha,angle];
- if(!base||base[3]!==angle)base=latest;
- const yaw=((latest[2]-base[2]+540)%360)-180;
- let a=angle*Math.PI/180,u=-yaw/(65/sensitivity),v=(((latest[1]-base[1]+540)%360)-180)/(65/sensitivity);
- x=clamp(.5+u*Math.cos(a)+v*Math.sin(a));y=clamp(.5+vertical()*(v*Math.cos(a)-u*Math.sin(a)));
- sample('Orientación');display()
+  const angle=screenAngle();
+  latest=screenPose(e,angle);
+  if(!base||base[2]!==angle){resetTilt();base=latest}
+  point(...pointerAxes(wrap(base[0]-latest[0]),wrap(base[1]-latest[1])),false);
+  sample('Orientación')
 });
 addEventListener('devicemotion',e=>{
  if(!enabled||paused||document.hidden||$('settings').open){sampledAt=-Infinity;gyroTime=null;still=[];gyroAxes=[0,0,0];return}
- const rate=e.rotationRate,g=e.accelerationIncludingGravity;
+  const raw=mappedRates(e.rotationRate),g=e.accelerationIncludingGravity;
  sampledAt=performance.now();
  accel=g&&[g.x,g.y,g.z].every(Number.isFinite)?[g.x,g.y,g.z].map(v=>Math.round(Math.max(-400,Math.min(400,v*100/9.80665)))):null;
- gyroAxes=[(rate?.beta??biasY)-biasY,(rate?.gamma??biasX)-biasX,(rate?.alpha??biasZ)-biasZ].map(w=>Number.isFinite(w)?Math.round(Math.max(-2000,Math.min(2000,w))):0);
- if(gyroMode()&&rate&&Number.isFinite(rate.gamma)&&Number.isFinite(rate.beta)&&Number.isFinite(e.timeStamp)){
-   const dt=gyroTime===null?0:(e.timeStamp-gyroTime)/1000;
-   gyroTime=e.timeStamp;
-   latest=rate;
-   if(dt<=0||dt>.1||Math.hypot(rate.gamma,rate.beta,rate.alpha??0)>3)still=[];
-   else{
-     still.push([performance.now(),rate.gamma,rate.beta,rate.alpha??0]);
+  const rate=raw?[raw[0]-biasX,raw[1]-biasY,raw[2]-biasZ,raw[3]]:[0,0,0,false];
+  gyroAxes=rate.slice(0,3).map(w=>Math.round(Math.max(-2000,Math.min(2000,w))));
+  if(gyroMode()&&raw&&Number.isFinite(e.timeStamp)){
+    const angle=screenAngle();
+    if(gyroAngle!==angle){gyroAngle=angle;resetTilt();still=[]}
+    const dt=gyroTime===null?0:(e.timeStamp-gyroTime)/1000;
+    gyroTime=e.timeStamp;
+    if(dt<=0||dt>.1||Math.hypot(raw[0],raw[1],raw[2])>3)still=[];
+    else{
+      still.push([performance.now(),raw[0],raw[1],raw[2]]);
      if(still.length>100)still.shift()
    }
    if(dt>0&&dt<=.1){
-     const angle=(screen.orientation?.angle??window.orientation??0)*Math.PI/180;
-     const step=w=>Math.abs(w)<.8?0:w*dt*sensitivity/65;
-     const u=-step(rate.gamma-biasX),v=step(rate.beta-biasY);
-     x=clamp(x+u*Math.cos(angle)+v*Math.sin(angle));
-     y=clamp(y+vertical()*(v*Math.cos(angle)-u*Math.sin(angle)));
-     display()
+      const [u,v]=screenRates(rate,g,angle);
+      point(Math.abs(u)<.8?0:u*dt,Math.abs(v)<.8?0:v*dt,true)
    }
    sample('Giroscopio')
  }
@@ -341,7 +419,8 @@ $('nextTile').onclick=()=>tileKey(256);
 function showChannels(v){
  if(bridge||v.length<10)return;
  const [state,index,count,hi,lo,progress,prev,next]=v.slice(4);
- channelState=state;
+  if(channelState!==state)resetTilt();
+  channelState=state;
  $('hold').value=progress;
  const id=[state,index,count,hi,lo].join('.');
  if(selectedId===id)return;
@@ -361,7 +440,7 @@ function showChannels(v){
  $('current').disabled=state!==1;
  if(!window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches)
    $('current').animate?.([{opacity:.55,transform:'scale(.95)'},{opacity:1,transform:'scale(1)'}],{duration:160});
- $('instruction').textContent=state===1?'−/+ cambiar · A elegir · B salir':state===4?'Cerrando PAN…':'Mantén + 1,5 s · B cancelar';
+  $('instruction').textContent=state===1?'Inclina o usa ↑/↓ · A elegir · B salir':state===4?'Cerrando PAN…':'Mantén + 1,5 s · B cancelar';
  if(state===4){
    $('status').textContent='Saliendo de Marea';
    $('info').textContent='PAN finaliza · Usa un mando físico';
@@ -416,7 +495,7 @@ async function send(urgent=false){
    if(v[1]&&!rumbling&&vibe)navigator.vibrate?.(60);
    rumbling=!!v[1];return
  }
- if(v.length===13)$('led').textContent=[1,2,4,8].map(bit=>v[12]&bit?'●':'○').join(' ');
+ if(v.length===13)$('led').textContent=v[12]?'Móvil local':'Sin enlace';
  showChannels(v);
  if(channelState===4)return;
  gx=v[2]%9/8;gy=Math.floor(v[2]/9)/4;s=v[3];$('status').textContent='Wii · PAN';display()
@@ -425,7 +504,7 @@ async function send(urgent=false){
    retryAt=performance.now()+Math.min(4000,250*2**Math.min(4,failures-1));
    reset();queue=[];
    selectedId='';
-   $('led').textContent='○ ○ ○ ○';
+   $('led').textContent='Sin enlace';
    $('status').textContent=expired?'Código caducado':'Reconectando…';
    $('info').textContent=expired?'Abre la nueva URL de la televisión':'Revisa Bluetooth PAN · Reintento automático'
  }
@@ -438,7 +517,14 @@ if(bridge){
 }
 if(remote){$('sensor').textContent=window.isSecureContext?'HTTPS · Pulsa Movimiento':'HTTP · Solo táctil';$('status').textContent='Buscando Wii…';$('about').textContent='Bluetooth PAN sin Wi-Fi. El control táctil funciona por HTTP. Safari requiere HTTPS de confianza para los sensores.'}
 if(bridge)$('about').textContent='Receptor externo ESP32. Usa el perfil Wiimote para apuntar. El estado Sin Wii indica que falta el enlace con la consola.';
-setInterval(()=>{if(!paused&&!channelState&&(!bridge||profile===0)&&(dx||dy||(m&15)))move(.035);if(!remote||document.hidden)return;
+setInterval(()=>{
+ if(!paused&&!channelState&&(!bridge||profile===0)){
+  if(remote&&!bridge&&(m&15)){
+   const now=performance.now();
+   if(now>=nextPadStep){stepPad(m);nextPadStep=now+115;display()}
+  }else if(dx||dy||(m&15))move(.035)
+ }
+ if(!remote||document.hidden)return;
  const idle=!enabled&&!m&&!held.size&&!queue.length&&performance.now()-lastInput>5000;
  const interval=intervalMs(paused||$('settings').open,idle,$('eco').checked);
  if(performance.now()-last>=interval)send()},1000/60);
@@ -456,7 +542,7 @@ function layout(){
  for(const id of ['lefty','compact'])$('main').classList.toggle(id,$(id).checked===true)
 }
 function currentPrefs(){
- return {profile,dead,sensitivity,lefty:$('lefty').checked,compact:$('compact').checked,fine:$('fine').checked,invert:$('invert').checked,swap:$('swap').checked,mode:$('mode').value,theme:$('theme').value,muted,vibe}
+ return {profile,dead,sensitivity,axes:$('axes').value,swapXY:$('swapXY').checked,invertX:$('invertX').checked,lefty:$('lefty').checked,compact:$('compact').checked,fine:$('fine').checked,invert:$('invert').checked,swap:$('swap').checked,mode:$('mode').value,theme:$('theme').value,muted,vibe}
 }
 function savePrefs(){
  try{
@@ -478,6 +564,8 @@ function applyPrefs(p){
    dead=p.dead;$('dead').value=Math.round(dead*100);$('deadValue').textContent=$('dead').value+'%'
  }
  $('fine').checked=p.fine===true;$('invert').checked=p.invert===true;
+ $('axes').value=['ios','standard'].includes(p.axes)?p.axes:'auto';
+ $('swapXY').checked=p.swapXY===true;$('invertX').checked=p.invertX===true;
  $('swap').checked=p.swap===true;
  $('mode').value=p.mode==='gyro'?'gyro':'orientation';
  $('theme').value=p.theme==='day'?'day':'night';

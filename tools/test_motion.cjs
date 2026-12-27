@@ -34,7 +34,7 @@ async function test(){
  assert.equal(run('latest'),null);
  orient(359,179);
  orient(1,-179);
- assert.equal(run('packet()'),'0/469/531/0/0');
+ assert.equal(run('packet()'),'0/469/458/0/0');
  el('center').onclick();
  assert.equal(run('packet()'),'0/500/500/0/0');
  el('sensitivity').oninput({target:{value:'2'}});
@@ -44,7 +44,9 @@ async function test(){
  orient(40,0);
  assert.equal(run('packet()'),'0/500/500/0/0');
  orient(42,0);
- assert.equal(run('packet()'),'0/500/562/0/0');
+ assert.equal(run('packet()'),'0/438/500/0/0');
+ events.deviceorientation({alpha:42,beta:0,gamma:-6});
+ assert.equal(run('packet()'),'0/438/250/0/0');
  run('muted=true; busy=true');
  events.devicemotion({acceleration:{x:17,y:0,z:0}});
  assert.equal(run('m'),8192);
@@ -84,16 +86,17 @@ async function test(){
    events.devicemotion({timeStamp:now,rotationRate:{gamma:1.5,beta:1}})
  }
  el('center').onclick();
- assert.equal(run('biasX'),1.5);
+ assert.equal(run('biasX'),1);
+ assert.equal(run('biasY'),1.5);
  for(let i=0;i<5;i++){
    now+=20;
    events.devicemotion({timeStamp:now,rotationRate:{gamma:1.5,beta:1}})
  }
  assert.equal(run('packet()'),'0/500/500/0/0/0/0/0/0/0/0/999/999/999');
  events.devicemotion({timeStamp:now+20,rotationRate:{beta:1,gamma:1.5,alpha:40},accelerationIncludingGravity:{x:0,y:0,z:9.80665}});
- assert.equal(run('packet()'),'0/500/500/0/0/0/0/0/0/0/40/0/0/100');
+ assert.equal(run('packet()'),'0/475/500/0/0/0/0/0/0/0/40/0/0/100');
  now+=201;
- assert.equal(run('packet()'),'0/500/500/0/0');
+ assert.equal(run('packet()'),'0/475/500/0/0');
  let urls=[];
  ctx.fetch=async url=>{urls.push(url);throw Error('offline')};
  await run('send()');
@@ -109,7 +112,7 @@ async function test(){
  assert.equal(run('failures'),0);
  run('diagnostics()');assert.equal(el('retry').disabled,true);
  assert.match(el('diagnostic').textContent,/Reconexiones: 1/);
- assert.equal(el('led').textContent,'● ○ ○ ○');
+ assert.equal(el('led').textContent,'Móvil local');
  assert.match(el('info').textContent,/FPS/);
  ctx.fetch=async()=>({ok:true,json:async()=>[4,2,15,0,1,1,2,65537,0x4c554c5a,0]});
  await run('send()');
@@ -127,6 +130,7 @@ async function test(){
  assert.equal(run('expired'),true);
  run('diagnostics()');assert.equal(el('retry').disabled,true);
  assert.match(el('diagnostic').textContent,/caducada/);
+ el('center').onclick();
  run('selectProfile(2);rx=0.5;ry=-1;dx=-0.75;dy=0.25');
  assert.equal(run('packet(16384)'), '16384/500/500/-75/25/50/-100/2');
  assert.equal(run('axis(0.1,0)[0]'),0);
@@ -147,6 +151,42 @@ async function test(){
  vm.runInContext(src.replace('const bridge=false;', 'const bridge=true;'),menu);
  assert.equal(vm.runInContext('remote',menu),true);
  assert.equal(vm.runInContext('selectProfile(3);enabled=true;gyroAxes=[45,-90,120];packet()',menu),'0/500/500/0/0/0/0/3/45/-90/120');
- console.log('Motion, calibration, input and reconnection simulation passed');
+ const phone=vm.createContext({...ctx,navigator:{userAgent:'iPhone AppleWebKit'},screen:{orientation:{angle:0}},document:{...ctx.document,hidden:false}});
+ const ios=code=>vm.runInContext(code,phone);
+ ios(src);
+ ios("enabled=true;busy=true;muted=true;profile=0;sensitivity=1;$('mode').value='gyro';$('axes').value='auto'");
+ let t=100;
+ function samplePhone(alpha,beta,gamma,g={x:0,y:-9.8,z:0}){
+   events.devicemotion({timeStamp:t+=50,rotationRate:{alpha,beta,gamma},accelerationIncludingGravity:g})
+ }
+ samplePhone(0,0,0);samplePhone(96,0,0);
+ assert.equal(ios('packet()'),'0/500/400/0/0/0/0/0/96/0/0/0/-100/0');
+ samplePhone(-96,0,0);samplePhone(0,-130,0);
+ assert.equal(ios('x'),.6);assert.equal(ios('y'),.5);
+ samplePhone(0,0,130,{x:0,y:0,z:-9.8});
+ assert.equal(ios('x'),.5);
+ for(const angle of [90,270,180,0]){
+   phone.screen.orientation.angle=angle;
+   ios("$('center').onclick()");samplePhone(0,0,0);
+   const a=angle*Math.PI/180;
+   samplePhone(96*Math.cos(a),-96*Math.sin(a),0,{x:-9.8*Math.sin(a),y:-9.8*Math.cos(a),z:0});
+   assert.equal(ios("packet().split('/').slice(1,3).join(',')"),'500,400');
+ }
+ ios("$('invert').checked=true;$('invertX').checked=true;$('swapXY').checked=true;savePrefs();$('swapXY').checked=false;restorePrefs()");
+ assert.equal(ios("$('swapXY').checked"),true);
+ assert.equal(ios("pointerAxes(1,2).join(',')"),'-2,-1');
+ ios("$('normalAxes').onclick();enabled=true;$('mode').value='gyro';$('center').onclick();showChannels([0,0,0,0,1,0,4,0,0,0])");
+ samplePhone(0,0,0);samplePhone(150,0,0);samplePhone(150,0,0);
+ assert.equal(ios("queue.map(p=>p.split('/')[0]).join(',')"),'4,0');
+ ios('queue=[]');samplePhone(50,0,0);samplePhone(0,0,0);
+ assert.equal(ios('queue.length'),0);
+ for(let j=0;j<5;j++)samplePhone(-140,0,0);
+ assert.equal(ios("queue.map(p=>p.split('/')[0]).join(',')"),'8,0');
+ ios('queue=[];showChannels([0,0,0,0,2,0,4,0,0,0])');
+ for(let j=0;j<10;j++)samplePhone(0,-120,0);
+ assert.equal(ios('queue.length'),0);
+ ios('showChannels([0,0,0,0,0,0,4,0,0,0]);held.set(1,1);update();held.clear();update()');
+ assert.equal(ios('y'),.25);
+ console.log('WebKit and standard axes, rotation, calibration, menu, input and reconnection simulation passed');
 }
 test().catch(error=>{console.error(error);process.exitCode=1});

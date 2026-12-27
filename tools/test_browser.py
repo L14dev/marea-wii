@@ -21,6 +21,12 @@ with sync_playwright() as pw:
     for _ in range(3): page.tap("#nextGuide")
     page.wait_for_selector("#channels:visible")
     assert page.inner_text("#target")=="Homebrew Channel"
+    for direction,mask in [('1',1),('2',2),('4',4),('8',8)]:
+        packets.clear()
+        box=page.locator(f'#pad i[data-k="{direction}"]').bounding_box()
+        page.touchscreen.tap(box['x']+box['width']/2,box['y']+box['height']/2)
+        page.wait_for_timeout(150)
+        assert mask in packets and 0 in packets[packets.index(mask)+1:],packets
     for key,mask in [("#nextTile",256),("#prevTile",64),("#current",16)]:
         packets.clear()
         page.tap(key)
@@ -32,6 +38,8 @@ with sync_playwright() as pw:
     page.check("#lefty")
     page.check("#compact")
     page.check("#eco")
+    page.select_option('#axes','ios')
+    for name in ('#invertX','#invert','#swapXY'):page.check(name)
     page.fill("#presetName","Puntería")
     page.tap("#storePreset")
     page.fill("#presetName","Puntería")
@@ -46,6 +54,11 @@ with sync_playwright() as pw:
     page.tap("#loadPreset")
     assert page.is_checked("#eco") and 'ms' in page.inner_text('#diagnostic')
     assert page.locator("body.day #main.classic.lefty.compact").count()==1
+    assert page.input_value('#axes')=='ios'
+    assert all(page.is_checked(name) for name in ('#invertX','#invert','#swapXY'))
+    page.tap('#normalAxes')
+    assert page.input_value('#axes')=='auto'
+    assert not any(page.is_checked(name) for name in ('#invertX','#invert','#swapXY'))
     page.once("dialog",lambda dialog: dialog.accept())
     page.tap("#dropPreset")
     assert page.is_disabled("#loadPreset")

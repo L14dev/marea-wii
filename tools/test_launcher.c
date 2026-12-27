@@ -75,6 +75,14 @@ int main(void){
     assert(n.state==HOLD && n.index==1);
     nav_input(&n,0,130);assert(n.state==CONFIRM);
     nav_input(&n,NAV_B,140);assert(n.state==PLAY);
+    n=(Navigator){.count=3};
+    unsigned arrows[]={128,0,2,2,0,1,0,1,0,8,0,16,0,2,0,4};
+    unsigned positions[]={0,0,1,1,1,0,0,3,3,0,0,0,0,0,0,0};
+    for(unsigned j=0;j<sizeof(arrows)/sizeof(arrows[0]);j++){
+        remote_report(&r,arrows[j],500,500,1);
+        assert(nav_input(&n,remote_keys(&r),j*15));
+        assert(n.index==positions[j] && n.state==(j<11?BROWSE:CONFIRM));
+    }
     puts("IR and translated inputs passed");
     puts("Channel selector and confirmation tests passed");
 }
