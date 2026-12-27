@@ -17,6 +17,8 @@
 - También se reconocen nombres como `wbfs/Título [ID1234]/ID1234.wbfs`, `wbfs/ID1234.wbfs` y `games/Título [ID1234]/game.iso`. **SD** o **USB** indica que se encontró un archivo con ese nombre. Marea no comprueba su contenido. Los ID deben tener seis letras mayúsculas o cifras. Se agrupan duplicados por plataforma e ID.
 - Si la lista está vacía, revisa los nombres y las rutas predeterminadas, el formato FAT y la conexión del disco. Reinicia Marea después de hacer cambios. El lector no monta particiones WBFS ni NTFS. Las rutas personalizadas de GX no se importan. El límite es de 2048 títulos, 2048 registros leídos por caché y 4096 entradas examinadas por carpeta. Se simplifican los caracteres fuera de ASCII para la fuente de TV.
 
+La lectura de la biblioteca no modifica los juegos ni las cachés. Igual que en la Alpha 1, HTTPS consume las semillas de un solo uso de `marea-private`. Al confirmar la salida, las funciones normales de lanzamiento de libogc pueden actualizar los indicadores de arranque de la consola.
+
 ## Alcance técnico
 
 La pantalla del iPhone muestra la selección que devuelve la Wii. Los toques viajan como coordenadas y botón 1 por el WPAD local de Marea. El selector de canales conserva la confirmación de salida y excluye los accesos de GX con códigos UNEO y ULNR. El catálogo nunca se usa como destino de arranque. No se instalan ni parchean IOS, cIOS, boot2 o System Menu.

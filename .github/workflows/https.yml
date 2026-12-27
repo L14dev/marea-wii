@@ -98,6 +98,12 @@ jobs:
           docker run --rm -v "$PWD:/src" -w /src devkitpro/devkitppc:latest bash forwarder/build.sh
       - name: Validate and package
         run: python3 tools/validate_package.py
+      - name: Drive the embedded page against the host menu with simulated input
+        if: env.MAREA_MENU == '1'
+        run: |
+          python3 -m pip install playwright
+          export CHROME_PATH="$(command -v google-chrome)"
+          python3 tools/test_menu_browser.py /tmp/test-catalog pan/SD/apps/marea-pan/boot.dol
       - name: Emulate PowerPC transfer and verify DOL layout
         if: env.MAREA_WPAD != '1'
         run: |
@@ -141,10 +147,12 @@ jobs:
             grep -Eiq "MAREA PAN|Estrellas|Bluetooth experimental|Mando web|RESET para salir|Ajustes.*Bluetooth" /tmp/ocr.txt || { tail /tmp/emulator.log; head -c 450 /tmp/ocr.txt | tr 0-9 X; exit 1; }
             echo "Marea text detected in Dolphin. No PAN or SD test."
             if [ "$MAREA_MENU" = 1 ]; then
-              kill "$pid"
+              # The GUI can wait for a stop confirmation after SIGTERM. The
+              # emulator uses disposable profiles and has no writable SD mount.
+              kill -KILL "$pid"
               wait "$pid" || true
               mkdir -p /tmp/gx/Config
-              cp /tmp/dolphin/Config/Dolphin.ini /tmp/gx/Config/
+              printf "[Analytics]\nPermissionAsked = True\nEnabled = False\n[DSP]\nBackend = No Audio Output\n[Core]\nGFXBackend = OGL\n" >/tmp/gx/Config/Dolphin.ini
               /usr/games/dolphin-emu -u /tmp/gx -b -e /src/gx-test/inputs.dol >/tmp/gx.log 2>&1 &
               pid=$!
               sleep 15
@@ -152,7 +160,7 @@ jobs:
               import -window root /tmp/test.png
               convert /tmp/test.png -colorspace Gray -negate -resize 200% /tmp/gx.png
               tesseract /tmp/gx.png /tmp/result --psm 6 2>/dev/null
-              grep -Eiq "GX +TEST +PASS" /tmp/result.txt || { head -c 250 /tmp/result.txt; exit 1; }
+              grep -Eiq "GX +TEST +PASS" /tmp/result.txt || { grep -Eio "ERROR [0-9]{1,2}\\b" /tmp/result.txt || head -c 250 /tmp/result.txt | tr 0-9 X; exit 1; }
               echo "Dolphin: GX r1283 UpdatePads, GuiTrigger and list controls received local WPAD reports"
             fi
           '

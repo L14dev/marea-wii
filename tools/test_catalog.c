@@ -2,6 +2,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "../pan/menu/menu.h"
+#include "../pan/input.h"
 
 Navigator nav;
 uint64_t launcher_at(unsigned i){
@@ -89,7 +90,39 @@ static void browse(void){
     send_key(NAV_PLUS);for(int i=0;i<15;i++){now+=99;send_key(NAV_PLUS);}
     assert(nav.state==LEAVING && nav.progress==100);
 }
+static void scroll_boundaries(void){
+    const unsigned keys[]={NAV_UP,NAV_DOWN,NAV_RIGHT,NAV_LEFT,NAV_MINUS,NAV_PLUS};
+    for(unsigned total=1;total<=40;total++){
+        unsigned last=total<ROWS?0:total-ROWS;
+        for(unsigned first=0;first<=last;first++)for(unsigned row=0;row<ROWS && first+row<total;row++){
+            for(unsigned k=0;k<sizeof keys/sizeof keys[0];k++){
+                ListCursor s={first,row};
+                gx_scroll(&s,total,ROWS,keys[k]);
+                assert(s.first<=last && s.row<ROWS && s.first+s.row<total);
+            }
+        }
+    }
+}
+// The browser fixture connects the real menu state machine and JSON encoder
+// to a synthetic controller. PowerPC tests cover the WPAD path separately.
+static void browser(void){
+    fixtures();nav.count=15;
+    char line[160],json[1200];
+    while(fgets(line,sizeof line,stdin)){
+        line[strcspn(line,"\r\n")]=0;
+        MareaInput sample;
+        assert(parse_input(&sample,line));
+        RemoteReport report;
+        input_report(&report,&sample);
+        now+=100;
+        menu_input(remote_keys(&report),sample.u,sample.v,now);
+        menu_page(&page);
+        assert(menu_json(json,sizeof json,&page)>0);
+        puts(json);fflush(stdout);
+    }
+}
 int main(int argc,char **argv){
+    if(argc==2 && !strcmp(argv[1],"--browser")){browser();return 0;}
     if(argc==2){
         catalog_scan(&catalog,argv[1],GX_SD);catalog_sort(&catalog);
         assert(catalog.count==4 && catalog.invalid==1);
@@ -98,6 +131,6 @@ int main(int argc,char **argv){
         assert(catalog.games[1].sources==(GX_SD|GX_CACHE));
         assert(!strcmp(catalog.games[2].title,"GC example"));
         assert(!strcmp(catalog.games[3].title,"TST003"));
-    }else browse();
+    }else {scroll_boundaries();browse();}
     puts("Catalog, menu and framebuffer OK");
 }
