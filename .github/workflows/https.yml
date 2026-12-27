@@ -107,7 +107,11 @@ jobs:
             if [ "$MAREA_WPAD" = 1 ]; then
               convert /tmp/screen.png -colorspace Gray -negate -resize 200% /tmp/text.png
               tesseract /tmp/text.png /tmp/ocr --psm 6 2>/dev/null
-              grep -Eiq "WPAD +TEST +PASS" /tmp/ocr.txt || { grep -Eio "WPAD TEST ERROR [0-9]{1,2}\\b" /tmp/ocr.txt || head -c 360 /tmp/ocr.txt | tr 0-9 X; exit 1; }
+              grep -Eiq "WPAD +TEST +PASS" /tmp/ocr.txt || {
+                grep -Eio "WPAD TEST ERROR [0-9]{1,2}\\b" /tmp/ocr.txt || head -c 360 /tmp/ocr.txt | tr 0-9 X
+                grep -Eio "Point [0-4] valid [01] raw [0-9]{1,4} [0-9]{1,4} filter [0-9]{1,4} [0-9]{1,4}\\b" /tmp/ocr.txt || true
+                exit 1
+              }
               echo "Dolphin: WPAD boot test passed (synthetic reports, local channel)"
             fi
             if zbarimg -q --raw /tmp/screen.png 2>/dev/null | grep -Eq "^https?://192[.]168[.]7[.]1/[0-9]{6}$"; then

@@ -22,8 +22,8 @@ int local_submit(const MareaInput *input,uint32_t now,LocalReading *out){
     out->u=((int)ir.ax-232)*1000/560;
     out->v=((int)ir.ay-284)*1000/420;
     out->valid=ir.valid;
-    out->filtered_x=(int)ir.x;
-    out->filtered_y=(int)ir.y;
+    out->filtered_x=(int)(ir.x+0.5f);
+    out->filtered_y=(int)(ir.y+0.5f);
     return out->u>=0 && out->u<=1000 && out->v>=0 && out->v<=1000;
 }
 
@@ -49,12 +49,23 @@ int local_start(void){
         prev=buttons[k];
     }
     i.mask=0;
-    const int points[][2]={{500,500},{100,100},{900,100},{900,900},{100,900}};
+    const int points[][2]={{500,500},{0,0},{1000,0},{1000,1000},{0,1000}};
     for(unsigned j=0;j<sizeof points/sizeof *points;j++){
         i.u=points[j][0];i.v=points[j][1];
         // Let the real IR glitch filter and smoothing settle after each jump.
         for(int k=0;k<36;k++)if(!local_submit(&i,now++,&r))return 7;
-        if(!r.valid || r.u!=i.u || r.v!=i.v || abs(r.filtered_x-i.u)>4 || abs(r.filtered_y-i.v)>4)return 8;
+        // The filter in ir.c may retain exactly SMOOTH_IR_RADIUS (8 camera
+        // pixels) after an axis-aligned jump. Check that radius in its own
+        // units and check virtual coordinates against the filtered center.
+        struct ir_t ir;
+        WPAD_IR(0,&ir);
+        float dx=ir.sx-ir.ax,dy=ir.sy-ir.ay;
+        if(!r.valid || r.u!=i.u || r.v!=i.v || dx*dx+dy*dy>64.01f ||
+           abs(r.filtered_x-(int)((ir.sx-232)*1000/560+0.5f))>1 ||
+           abs(r.filtered_y-(int)((ir.sy-284)*1000/420+0.5f))>1){
+            printf("\x1b[5;2HPoint %u valid %d raw %d %d filter %d %d\n",j,r.valid,r.u,r.v,r.filtered_x,r.filtered_y);
+            return 8;
+        }
     }
     i.mask=32;
     if(!local_submit(&i,now,&r) || r.held!=WPAD_BUTTON_B || !local_alive(now+750))return 9;
