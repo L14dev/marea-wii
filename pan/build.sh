@@ -20,6 +20,11 @@ if [[ ${MAREA_TLS:-0} == 1 ]]; then
   EXTRA=(tls.c sd_entropy.c tls_adapter.c "$L"/apps/altcp_tls/altcp_tls_mbedtls_mem.c)
   LIBS=(-L"$WII_MBEDTLS/library" -lmbedtls -lmbedx509 -lmbedcrypto -lfat)
 fi
+if [[ ${MAREA_WPAD:-0} == 1 ]]; then
+  source wpad/build.sh
+  EXTRA+=(local-wpad.o)
+  CC+=" -DMAREA_WPAD"
+fi
 $CC -I$B -I. -I$LIB/include -c wii.c -o wii.o
 $CC -I. -I$LIB/include -c launcher.c -o launcher.o
 $CC $INC -Wl,--gc-sections wii.o launcher.o pan.c qr/qrcodegen.c service.c $S "${SRC[@]}" "${NET[@]}" "${EXTRA[@]}" "${LIBS[@]}" -L$LIB/lib/wii -logc -lm -o pan.elf

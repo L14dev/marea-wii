@@ -42,15 +42,18 @@ P('lwipopts.h').write_text('''#include <sys/types.h>
 #endif
 ''')
 h=P('index.html').read_text(encoding='utf-8')
+if os.environ.get('MAREA_WPAD')=='1':
+    h=h.replace('1.0.1',version).replace("'Móvil local'","'WPAD local'")
 b=b'HTTP/1.0 200 OK\r\nCache-Control: no-store\r\nContent-Type: text/html; charset=utf-8\r\nConnection: close\r\n\r\n'+h.encode()
 P('page.h').write_text('static const char page[]={'+','.join(map(str,b))+',0};\n')
 
 out=P('SD/apps/marea-pan')
 out.mkdir(parents=True,exist_ok=True)
 (out/'icon.png').write_bytes(P('icon.png').read_bytes())
+description='WPAD local experimental dentro de Marea' if os.environ.get('MAREA_WPAD')=='1' else 'Prueba de Bluetooth sin Wi-Fi'
 (out/'meta.xml').write_text(f'''<?xml version="1.0" encoding="UTF-8"?>
 <app version="1"><name>Marea PAN {version}</name><coder>Marea</coder><version>{version}</version>
-<short_description>Prueba de Bluetooth sin Wi-Fi</short_description>
+<short_description>{description}</short_description>
 <long_description>HTTPS experimental por Bluetooth PAN. Requiere certificados individuales en la SD y confianza en el iPhone. HTTP disponible para control tactil. HOME: selector de canales. Al abrir otro titulo termina PAN. RESET para salir.</long_description></app>''')
 licenses=[P('qr/qrcodegen.c'),P('bt/LICENSE'),P('bt/3rd-party/lwip/core/COPYING'),P('bt/3rd-party/lwip/dhcp-server/dhserver.c'),P('bt/example/pan_lwip_http_server.c')]
 P('SD/LICENCIAS-Marea-PAN.txt').write_text('Marea PAN - uso personal no comercial. BTstack v1.6.2 y lwIP.\n'+

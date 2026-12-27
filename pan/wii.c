@@ -10,6 +10,9 @@
 #include "version.h"
 #include "launcher.h"
 #include "session_qr.h"
+#ifdef MAREA_WPAD
+#include "wpad/local.h"
+#endif
 
 extern void start_pan(void);
 extern void poll_pan(void);
@@ -112,10 +115,25 @@ int main(void){
  console_init(fb,20,20,mode->fbWidth,mode->xfbHeight,mode->fbWidth*VI_DISPLAY_PIX_SZ);
  VIDEO_Configure(mode);VIDEO_SetNextFramebuffer(fb);VIDEO_SetBlack(FALSE);VIDEO_Flush();VIDEO_WaitVSync();
  if(mode->viTVMode&VI_NON_INTERLACE)VIDEO_WaitVSync();
+#ifdef MAREA_WPAD
+ int check=local_start();
+ if(check){
+  printf("\x1b[2;2HWPAD TEST ERROR %d. RESET para salir.\n",check);
+  fflush(stdout);
+  while(!quit)VIDEO_WaitVSync();
+  return 1;
+ }
+#endif
  srand((unsigned)gettime());
  snprintf(pin,sizeof pin,"%04u",1000u+rand()%9000u);
  snprintf(route,sizeof route,"/%06u",100000u+rand()%900000u);
- printf("\x1b[2;2HMAREA PAN " MAREA_VERSION "   /   Bluetooth experimental\n\n  Iniciando Bluetooth...  RESET para salir.\n");
+ printf("\x1b[2;2HMAREA PAN " MAREA_VERSION "   /   Bluetooth experimental\n");
+#ifdef MAREA_WPAD
+ printf("  WPAD TEST PASS   /   Prueba local simulada\n");
+#else
+ printf("\n");
+#endif
+ printf("  Iniciando Bluetooth...  RESET para salir.\n");
  fflush(stdout);
  launcher_init();
  start_pan();
@@ -125,6 +143,10 @@ int main(void){
  while(!quit){
   if(!fault){pump();poll_pan();}else usleep(10000);
   u32 now=hal_time_ms();
+#ifdef MAREA_WPAD
+  if(fault)local_close();
+  else local_alive(now);
+#endif
   if(nav.state==LEAVING && now-nav.started>=350)break;
   if(nav.state!=PLAY && (now-nav.last>750 || stage==5 || fault))nav_cancel(&nav);
   if(now-last<(stage==4?33u:150u))continue;
@@ -162,6 +184,9 @@ int main(void){
   fflush(stdout);
   if(waiting && qr_ready && repaint)paint_qr(&qr,fb,mode->fbWidth,mode->xfbHeight);
  }
+#ifdef MAREA_WPAD
+ local_close();
+#endif
  if(!fault){
   stop_pan();
   u32 start=hal_time_ms();

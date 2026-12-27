@@ -6,9 +6,14 @@
 #include "launcher.h"
 #include "virtual_remote.h"
 #include "board.h"
+#ifdef MAREA_WPAD
+#include "wpad/local.h"
+static LocalReading reading;
+#else
 static VirtualRemote pad;
-static BoardCache board;
 static RemoteReport report;
+#endif
+static BoardCache board;
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -24,7 +29,12 @@ int controller_absent(void){
 }
 void disconnect_controller(void){
  board.valid=0;
+#ifdef MAREA_WPAD
+ local_close();
+ reading=(LocalReading){0};
+#else
  vr_clear(&pad);
+#endif
  input=(MareaInput){0};
  prev=0;
  nav_cancel(&nav);
@@ -45,40 +55,65 @@ int fs_open_custom(struct fs_file *f,const char *url){
   serve(f,"HTTP/1.0 404 Not Found\r\nConnection: close\r\n\r\n");return 1;
  }
  input=next;
- int m=input.mask,u=input.u,v=input.v,mode=input.mode;
+ int m=input.mask,mode=input.mode;
  if(stage!=4 || controller_absent())board.valid=0;
  stage=4;uint32_t now=btstack_run_loop_get_time_ms();
  if(now-last>750)prev=0;
- last=now;x=(u*8+500)/1000;y=(v*4+500)/1000;
+ last=now;
  int pressed=m&~prev;prev=m;
+#ifdef MAREA_WPAD
+ if(!local_submit(&input,now,&reading)){
+  disconnect_controller();
+  serve(f,"HTTP/1.0 503 Service Unavailable\r\nConnection: close\r\n\r\n");return 1;
+ }
+ int u=reading.u,v=reading.v;
+ unsigned keys=reading.held,led=1;
+ int collect=(reading.down&NAV_A)!=0,restart=(reading.down&NAV_B)!=0;
+#else
  vr_accept(&pad,&input,now);
  vr_read(&pad,&report);
- if(!nav_input(&nav,remote_keys(&report),now)){
- if(mode!=2&&(pressed&8192))goal=(goal+17)%45;
- if((pressed&16)&&x+y*9==goal){goal=(goal+17)%45;points++;}
- if(pressed&32){goal=15;points=0;}
- }
  uint8_t status[7];
  vr_command(&pad,(uint8_t[]){0x15,0},2,status);
+ int u=input.u,v=input.v;
+ unsigned keys=remote_keys(&report),led=status[3]>>4;
+ int collect=pressed&16,restart=pressed&32;
+#endif
+ x=(u*8+500)/1000;y=(v*4+500)/1000;
+ if(!nav_input(&nav,keys,now)){
+ if(mode!=2&&(pressed&8192))goal=(goal+17)%45;
+ if(collect&&x+y*9==goal){goal=(goal+17)%45;points++;}
+ if(restart){goal=15;points=0;}
+ }
  char *out=malloc(320);if(!out)return 0;
  char body[144];
  uint64_t id=nav.state?launcher_target():0;
  int len=snprintf(body,sizeof body,"[%d,%d,%d,%d,%u,%u,%u,%u,%u,%u,%u,%u,%u]",x,y,goal,points,
-   nav.state,nav.index,nav.count,(unsigned)(id>>32),(unsigned)id,nav.progress,(unsigned)neighbor_code(-1),(unsigned)neighbor_code(1),(unsigned)(status[3]>>4));
+   nav.state,nav.index,nav.count,(unsigned)(id>>32),(unsigned)id,nav.progress,(unsigned)neighbor_code(-1),(unsigned)neighbor_code(1),led);
  snprintf(out,320,"HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nCache-Control: no-store\r\nContent-Length: %d\r\n\r\n%s",len,body);
  serve(f,out);f->flags|=FS_FILE_FLAGS_HEADER_PERSISTENT;f->pextension=out;return 1;
 }
 void fs_close_custom(struct fs_file *f){free(f->pextension);}
 void draw_game(uint32_t *fb,int width,int height){
+#ifdef MAREA_WPAD
+ if(stage!=4)local_close();
+ int live=local_alive(btstack_run_loop_get_time_ms());
+#else
  if(stage!=4)vr_clear(&pad);
  int live=!vr_expire(&pad,btstack_run_loop_get_time_ms());
+#endif
  if(live)printf("\x1b[11;2H\x1b[36;1mMAREA   /   MOVIL LOCAL     PAN   /   SIN NUMERO DE WII     \x1b[37;1m\n");
   else printf("\x1b[11;2HNET %d  ARP %d  IPv4 %d  IPv6 %d        \n",frames,arp,ip4,ipv6);
  if(live)printf("  A recoge  /  B reinicia  /  HOME selector de Marea             \n");
   else printf("  DHCP %d  D %d  O %d  R %d  ACK %d  ERR %d       \n",udp67,discover,offers,requests,acks,dherr);
- if(!live){vr_read(&pad,&report);input=(MareaInput){0};}
+ if(!live)input=(MareaInput){0};
+#ifdef MAREA_WPAD
+ if(live)printf("  WPAD LOCAL %04X  IR %4d %4d  Filtro %s %4d %4d      \n",reading.held,reading.u,reading.v,
+     reading.valid?"OK":"--",reading.filtered_x,reading.filtered_y);
+#else
+ if(!live)vr_read(&pad,&report);
  const uint8_t *left=report.bytes+6,*right=report.bytes+9;
  if(live)printf("  HID 33 local %04X  IR (%4u,%3u) (%4u,%3u)               \n",remote_keys(&report),ir_x(left),ir_y(left),ir_x(right),ir_y(right));
+#endif
  else printf("  TCP80 %d  HTTP %d   Prueba: http://192.168.7.1/ok        \n",tcp80,webhits);
  printf("\x1b[14;2HEstrellas: %-6d   Botones: %04X    %-10s\n\n",points,live?prev:0,live?"Activo":"En espera");
  if(nav.state){
