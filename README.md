@@ -1,6 +1,6 @@
 # Marea Wii
 
-> **Pruebas en Wii real · 27 de diciembre de 2026.** L14dev confirmó el funcionamiento general de las Betas 1 a 7. Tras probar la 1.0.0 informó de ejes cruzados, dificultades al apuntar en vertical y un Wiimote físico con el segundo LED encendido. Falta comprobar el parche 1.0.1 en su consola.
+> **Pruebas en Wii real · 27 de diciembre de 2026.** L14dev confirmó el funcionamiento general de las Betas 1 a 7 y de la 1.1.0 Alpha 1. La 1.0.1 estable y la Alpha 2 siguen pendientes de prueba física.
 
 ![Marea Wii · Bluetooth PAN · versión 1.0.1](docs/marea.svg)
 
@@ -19,12 +19,21 @@
 | Quiero… | Descarga | Qué se ha comprobado |
 | --- | --- | --- |
 | Usar la versión estable | [1.0.1 para SD](https://github.com/L14dev/marea-wii/releases/download/pan-1.0.1/Marea-PAN-1.0.1-SD.zip) | Compilación, arranque y QR en Dolphin. Pendiente en Wii real. |
+| Controlar el menú de Marea y consultar el catálogo de GX | [1.1.0 Alpha 2 para SD](https://github.com/L14dev/marea-wii/releases/download/pan-1.1.0-alpha2/Marea-Menu-1.1.0-alpha2-SD.zip) · [Guía](docs/MENU-1.1.md) | Chrome y Dolphin con entradas simuladas. Biblioteca de solo lectura. Pendiente en Wii real. |
 | Probar la lectura por WPAD dentro de Marea | [1.1.0 Alpha 1 para SD](https://github.com/L14dev/marea-wii/releases/download/pan-1.1.0-alpha1/Marea-WPAD-1.1.0-alpha1-SD.zip) · [Guía](docs/WPAD-1.1.md) | Funcionamiento general confirmado en Wii real. Dolphin con entradas simuladas: 11 botones, puntero, reconexión y selector propio. |
 | Probar el mando táctil con la versión que se usó en una Wii real | [0.5 dev para SD](https://github.com/L14dev/marea-wii/releases/download/pan-0.5-dev/Marea-PAN-0.5-dev-SD.zip) | El propietario confirmó el funcionamiento en su consola. |
 | Probar movimiento de tres ejes, guía y precisión | [1.0 Beta 7 para SD](https://github.com/L14dev/marea-wii/releases/download/pan-1.0-beta.7-51775010361-1/Marea-PAN-1.0-beta.7-SD.zip) | Funcionamiento general confirmado en Wii real. |
 | Probar QR, tablero y configuraciones personalizadas | [1.0 Beta 8 para SD](https://github.com/L14dev/marea-wii/releases/download/pan-1.0-beta.8-51785995770-1/Marea-PAN-1.0-beta.8-SD.zip) | Compilación, paquete y pruebas automatizadas. Pendiente de prueba física. |
 | Probar el carrusel, los perfiles guardados y el acceso SD | [1.0 Beta 6 para SD](https://github.com/L14dev/marea-wii/releases/download/pan-1.0-beta.6-51582013118-1/Marea-PAN-1.0-beta.6-SD.zip) | Funcionamiento general confirmado en Wii real. |
 | Experimentar con el menú original fuera de Homebrew | [Puente externo de la Beta 4](https://github.com/L14dev/marea-wii/releases/download/pan-1.0-beta.4-51576685454-1/Marea-Bridge-1.0-beta.4.zip) | Firmware compilado y puerto serie simulado. Requiere PC y ESP32 original. |
+
+## 1.1.0 Alpha 2 · Canales y catálogo GX
+
+Copia `apps/marea-menu-alpha2/` a `SD:/apps/` y conserva las versiones anteriores, `usbloader_gx` y `marea-private`. Conecta el disco antes de abrir **Marea PAN 1.1.0-alpha2** en Homebrew Channel. Enlaza el iPhone por Bluetooth y escanea el QR. Toca **Catálogo GX** y pulsa **A**. Elige una fila y pulsa **A** para ver su ficha. **B** vuelve, **−/+** cambian de página y **HOME** abre los canales. [Rutas compatibles y prueba en consola](docs/MENU-1.1.md).
+
+**El control se limita a Marea.** La Alpha 2 permite consultar la caché de GX r1283 y nombres de archivos en SD o USB. No inicia juegos ni controla el menú original de Wii o el programa USB Loader GX instalado. Para probar el aviso de salida elige **Menú Wii**, pulsa **A** y cancela con **B**.
+
+En [Dolphin](https://github.com/L14dev/marea-wii/actions/runs/52130227354) se verificaron el arranque y la autoprueba de Marea. Un ejecutable independiente probó que `UpdatePads`, `GuiTrigger` y la navegación de lista de GX r1283 reciben las entradas simuladas del WPAD local. La [descarga experimental](https://github.com/L14dev/marea-wii/releases/tag/pan-1.1.0-alpha2) incluye solo la aplicación de Marea con sus instrucciones y licencias.
 
 ## Prueba de integración 1.1.0 Alpha 1
 
