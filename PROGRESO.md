@@ -1,5 +1,11 @@
 # Punto de continuación — Marea Wii
 
+## [1.0.1 · 27 de diciembre de 2026](https://github.com/L14dev/marea-wii/releases/tag/pan-1.0.1)
+
+- Ajuste del giro según [WebKit para iOS](https://github.com/WebKit/WebKit/blob/main/Source/WebCore/platform/ios/DeviceMotionClientIOS.mm) y [orden de RotationRate](https://github.com/WebKit/WebKit/blob/main/Source/WebCore/dom/DeviceMotionData.h). Detección automática con selección manual, compensación de posición, inversión individual y ajuste de ejes. Un toque de cruceta mueve una casilla.
+- HOME de Marea: navegación vertical, stick e inclinación con retorno al centro. La confirmación sigue requiriendo A y mantener +. El indicador de enlace local no asigna un jugador de Wii. Permanecen los límites del menú original y del control de mandos físicos.
+- [Actions 52116890990](https://github.com/L14dev/marea-wii/actions/runs/52116890990) desde `80ffc25`. Pruebas simuladas de ejes y navegación, Chrome en tres tamaños, compilación, arranque y QR en Dolphin. Adjuntos públicos comparados con los de Actions. Pendiente la prueba física de 1.0.1.
+
 ## [1.0.0 estable](https://github.com/L14dev/marea-wii/releases/tag/pan-1.0.0)
 
 - [Actions 51846056641](https://github.com/L14dev/marea-wii/actions/runs/51846056641), `0c16704`. Rutas SD independientes, versión visible corregida y pruebas del estado de reintento. Arranque y lectura del QR en Dolphin, no PAN ni acceso SD completo. Chrome con respuestas simuladas.
