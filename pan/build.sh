@@ -25,6 +25,11 @@ if [[ ${MAREA_WPAD:-0} == 1 ]]; then
   EXTRA+=(local-wpad.o)
   CC+=" -DMAREA_WPAD"
 fi
+if [[ ${MAREA_MENU:-0} == 1 ]]; then
+  test "$MAREA_WPAD" = 1 && test "$MAREA_TLS" = 1 || exit 1
+  CC+=" -DMAREA_MENU"
+  EXTRA+=(menu/menu.c menu/catalog.c menu/paint.c)
+fi
 $CC -I$B -I. -I$LIB/include -c wii.c -o wii.o
 $CC -I. -I$LIB/include -c launcher.c -o launcher.o
 $CC $INC -Wl,--gc-sections wii.o launcher.o pan.c qr/qrcodegen.c service.c $S "${SRC[@]}" "${NET[@]}" "${EXTRA[@]}" "${LIBS[@]}" -L$LIB/lib/wii -logc -lm -o pan.elf

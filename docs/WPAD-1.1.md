@@ -32,7 +32,7 @@ El flujo [Marea PAN HTTPS](../.github/workflows/https.yml) compila dos variantes
 | 9–13 | Tiempo de espera con B pulsado, desconexión, reconexión sin teclas retenidas, ausencia de segundo mando y cierre. |
 | 14 | Llamadas simuladas al manejador de URL de lwIP: rechazo de coordenadas inválidas, recoger una estrella, reiniciar y abrir y cerrar HOME. |
 
-Dolphin ejecuta el DOL PowerPC y verifica el resultado por reconocimiento de texto y la presencia de un QR válido. No se publican pantallas de sesión. La simulación de solicitudes entra por el manejador de URL sin transmitir por Bluetooth. Quedan pendientes las pruebas físicas de esta versión y la continuidad al cambiar de título.
+Dolphin ejecuta el DOL PowerPC y verifica el resultado por reconocimiento de texto y la presencia de un QR válido. No se publican pantallas de sesión. La simulación de solicitudes entra por el manejador de URL sin transmitir por Bluetooth. L14dev confirmó el funcionamiento general de la Alpha 1 en su Wii. No se han confirmado individualmente los resultados de cada prueba en hardware ni el control al cambiar de título.
 
 ## Qué impide el control del menú original
 

@@ -18,13 +18,18 @@ void launcher_init(void){
     if(ES_GetTitles(titles,total)<0)return;
     for(u32 i=0;i<total;i++){
         u64 id=titles[i];
+#ifdef MAREA_MENU
+        // Use our read-only catalog instead of starting a GX forwarder.
+        if((u32)id==0x554e454f || (u32)id==0x554c4e52)continue;
+#endif
         if(channel_allowed(id) && ticket_ok(id))titles[nav.count++]=id;
     }
 }
-uint64_t launcher_target(void){
-    if(!nav.index)return menu;
-    return nav.index<=nav.count?titles[nav.index-1]:0;
+uint64_t launcher_at(unsigned index){
+    if(!index)return menu;
+    return index<=nav.count?titles[index-1]:0;
 }
+uint64_t launcher_target(void){return launcher_at(nav.index);}
 uint32_t neighbor_code(int direction){
     if(nav.state!=BROWSE || !nav.count)return 0;
     unsigned i=direction<0?(nav.index?nav.index-1:nav.count):(nav.index+1)%(nav.count+1);

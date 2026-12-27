@@ -41,8 +41,11 @@ P('lwipopts.h').write_text('''#include <sys/types.h>
 #error Wrong endianness for Wii
 #endif
 ''')
-h=P('index.html').read_text(encoding='utf-8')
-if os.environ.get('MAREA_WPAD')=='1':
+menu=os.environ.get('MAREA_MENU')=='1'
+h=P('menu/index.html' if menu else 'index.html').read_text(encoding='utf-8')
+if menu:
+    assert os.environ.get('MAREA_WPAD')=='1' and version=='1.1.0-alpha2'
+elif os.environ.get('MAREA_WPAD')=='1':
     h=h.replace('1.0.1',version).replace("'Móvil local'","'WPAD local'")
 b=b'HTTP/1.0 200 OK\r\nCache-Control: no-store\r\nContent-Type: text/html; charset=utf-8\r\nConnection: close\r\n\r\n'+h.encode()
 P('page.h').write_text('static const char page[]={'+','.join(map(str,b))+',0};\n')
@@ -51,6 +54,7 @@ out=P('SD/apps/marea-pan')
 out.mkdir(parents=True,exist_ok=True)
 (out/'icon.png').write_bytes(P('icon.png').read_bytes())
 description='WPAD local experimental dentro de Marea' if os.environ.get('MAREA_WPAD')=='1' else 'Prueba de Bluetooth sin Wi-Fi'
+if menu: description='Menu Marea y catalogo GX de solo lectura'
 (out/'meta.xml').write_text(f'''<?xml version="1.0" encoding="UTF-8"?>
 <app version="1"><name>Marea PAN {version}</name><coder>Marea</coder><version>{version}</version>
 <short_description>{description}</short_description>

@@ -13,8 +13,14 @@ h=unpack_from('>64I',data)
 assert all(h[i]>=256 and h[i]+h[36+i]<=len(data) for i in range(18) if h[36+i])
 assert any(h[18+i]<=h[56]<h[18+i]+h[36+i] for i in range(7))
 lab=os.environ.get('MAREA_WPAD')=='1'
+menu=os.environ.get('MAREA_MENU')=='1'
 page=Path('pan/index.html').read_text(encoding='utf8')
-if lab:
+if menu:
+    assert lab and version=='1.1.0-alpha2' and package=='Marea-Menu-1.1.0-alpha2-SD.zip'
+    page=Path('pan/menu/index.html').read_text(encoding='utf8')
+    assert version in page and b'MAREA  /  CATALOGO GX' in data and b'GAMECUBE' in data
+    assert b'Catalogo GX' in data and b'SOLO LECTURA' in data
+elif lab:
     assert version=='1.1.0-alpha1' and package=='Marea-WPAD-1.1.0-alpha1-SD.zip'
     page=page.replace('1.0.1',version).replace("'Móvil local'","'WPAD local'")
 assert page.encode() in data
@@ -29,8 +35,11 @@ assert ET.parse(app/'meta.xml').findtext('version') == version
 assert (app/'icon.png').read_bytes()[:8]==bytes([137,80,78,71,13,10,26,10])
 Path('dist').mkdir(exist_ok=True)
 if lab:
-    folder='apps/marea-wpad-alpha1/'
+    folder='apps/marea-menu-alpha2/' if menu else 'apps/marea-wpad-alpha1/'
     with ZipFile(Path('dist')/package,'w',ZIP_DEFLATED) as archive:
+        if menu:
+            archive.write('pan/menu/gx_scroll.h',folder+'LICENSE-GX-scroll.txt')
+            archive.write('docs/MENU-1.1.md',folder+'LEEME.md')
         for file in [app/'boot.dol',app/'icon.png',app/'meta.xml',sd/'LICENCIAS-Marea-PAN.txt']:
             archive.write(file,folder+file.name)
         for path,name in [('mbedtls/LICENSE','MbedTLS'),('ogc-src/LICENSE','libogc'),
@@ -39,7 +48,7 @@ if lab:
         archive.writestr(folder+'WPAD.txt', 'Marea: adaptacion de libogc v3.2.1 (WPAD, wiiuse), con transporte local, arranque privado y calibracion inicializada.\n'
             'Se conserva la excepcion de enlace de wiiuse. Fuentes y cambios:\n'
             'https://github.com/devkitPro/libogc/archive/959871c08ed80d1a63b258bc207218623ea1b0e5.zip\n'
-            'https://github.com/L14dev/marea-wii/tree/pan-1.1.0-alpha1/pan/wpad\n')
+            f'https://github.com/L14dev/marea-wii/tree/pan-{version}/pan/wpad\n')
     print('DOL y paquete experimental WPAD validados.')
     raise SystemExit(0)
 with ZipFile(Path('dist')/package,'w',ZIP_DEFLATED) as archive:

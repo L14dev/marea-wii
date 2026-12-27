@@ -23,7 +23,12 @@ static size_t read_der(const char *path, unsigned char *buf, size_t capacity){
 
 void marea_start_tls(void){
     static unsigned char key[2048], cert[4096];
+#ifdef MAREA_MENU
+    extern int menu_mounted;
+    if (!menu_mounted) return;
+#else
     if (!fatInitDefault()) return;
+#endif
     tls_status="cert/clave";
     size_t cn = read_der("sd:/marea-private/server.der", cert, sizeof cert);
     size_t kn = read_der("sd:/marea-private/key.der", key, sizeof key);

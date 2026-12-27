@@ -1,7 +1,7 @@
 name: Marea PAN HTTPS
 on:
   push:
-    branches: ['experimental/patch-1.0.1', 'experimental/system-1.1', 'main']
+    branches: ['experimental/patch-1.0.1', 'experimental/system-1.1', 'experimental/gx-1.1', 'main']
     paths: ['pan/**', 'tools/**', 'docs/**', '.github/workflows/https.yml', 'RELEASE-DEV.md']
   workflow_dispatch:
 permissions:
@@ -11,19 +11,28 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        wpad: ${{ fromJSON(github.ref_name == 'experimental/system-1.1' && '["0","1"]' || '["0"]') }}
-    name: ${{ matrix.wpad == '1' && 'WPAD 1.1 alpha' || 'Stable 1.0.1' }}
+        variant: ${{ fromJSON(github.ref_name == 'experimental/gx-1.1' && '["stable","wpad","menu"]' || github.ref_name == 'experimental/system-1.1' && '["stable","wpad"]' || '["stable"]') }}
+    name: ${{ matrix.variant == 'menu' && 'Menu 1.1 alpha2' || matrix.variant == 'wpad' && 'WPAD 1.1 alpha1' || 'Stable 1.0.1' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
-      MAREA_WPAD: ${{ matrix.wpad }}
-      MAREA_VERSION: ${{ matrix.wpad == '1' && '1.1.0-alpha1' || '1.0.1' }}
-      MAREA_PACKAGE: ${{ matrix.wpad == '1' && 'Marea-WPAD-1.1.0-alpha1-SD.zip' || 'Marea-PAN-1.0.1-SD.zip' }}
+      MAREA_MENU: ${{ matrix.variant == 'menu' && '1' || '0' }}
+      MAREA_WPAD: ${{ matrix.variant != 'stable' && '1' || '0' }}
+      MAREA_VERSION: ${{ matrix.variant == 'menu' && '1.1.0-alpha2' || matrix.variant == 'wpad' && '1.1.0-alpha1' || '1.0.1' }}
+      MAREA_PACKAGE: ${{ matrix.variant == 'menu' && 'Marea-Menu-1.1.0-alpha2-SD.zip' || matrix.variant == 'wpad' && 'Marea-WPAD-1.1.0-alpha1-SD.zip' || 'Marea-PAN-1.0.1-SD.zip' }}
     steps:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
       - run: cc -std=c11 -Wall -Wextra -Werror tools/test_launcher.c -o /tmp/test-launcher && /tmp/test-launcher
+      - name: Check catalog, SD fixtures, menu and framebuffer
+        if: env.MAREA_MENU == '1'
+        run: |
+          cc -std=c11 -Wall -Wextra -Werror -fsanitize=address,undefined -fno-sanitize-recover=all -no-pie tools/test_catalog.c pan/menu/{menu,catalog,paint}.c -o /tmp/test-catalog
+          /tmp/test-catalog
+          python3 tools/test_catalog.py /tmp/test-catalog
+          git clone --branch v4.0-r1283 --depth 1 https://github.com/wiidev/usbloadergx.git "$RUNNER_TEMP/gx"
+          python3 tools/gx_input.py "$RUNNER_TEMP/gx" pan/gx-test
       - name: Check local WPAD protocol and pin libogc sources
         if: env.MAREA_WPAD == '1'
         run: |
@@ -77,7 +86,10 @@ jobs:
           cc -I"$host/include" tools/test_server.c pan/sd_entropy.c -L"$host/library" -lmbedtls -lmbedx509 -lmbedcrypto -o "$RUNNER_TEMP/server"
           python3 tools/test_server.py "$RUNNER_TEMP/server"
       - name: Build Wii DOL with devkitPPC
-        run: docker run --rm -e MAREA_TLS=1 -e MAREA_WPAD -v "$PWD/pan:/src" -w /src devkitpro/devkitppc:latest bash build.sh
+        run: docker run --rm -e MAREA_TLS=1 -e MAREA_WPAD -e MAREA_MENU -v "$PWD/pan:/src" -w /src devkitpro/devkitppc:latest bash build.sh
+      - name: Compile isolated GX input test without BTstack or GX startup
+        if: env.MAREA_MENU == '1'
+        run: docker run --rm -v "$PWD/pan:/src" -v "$PWD/tools:/tools:ro" -w /src devkitpro/devkitppc:latest bash /tools/gx_input.sh
       - name: Build the SD shortcut for this exact DOL
         if: env.MAREA_WPAD != '1'
         run: |
@@ -92,9 +104,9 @@ jobs:
           python3 -m pip install unicorn==2.1.4
           python3 tools/test_forwarder.py "dist/$MAREA_PACKAGE"
       - name: Dolphin smoke test (isolated user, OCR only)
-        if: github.ref_name == 'experimental/patch-1.0.1' || github.ref_name == 'experimental/system-1.1'
+        if: startsWith(github.ref_name, 'experimental/')
         run: |
-          docker run --rm --shm-size=1g -e MAREA_WPAD -v "$PWD/pan/SD/apps/marea-pan/boot.dol:/demo.dol:ro" debian:trixie-slim bash -eu -c '
+          docker run --rm --shm-size=1g -e MAREA_WPAD -e MAREA_MENU -v "$PWD/pan:/src:ro" debian:trixie-slim bash -eu -c '
             export DEBIAN_FRONTEND=noninteractive
             apt-get update -qq
             apt-get install -yqq --no-install-recommends dolphin-emu xvfb xauth libgl1-mesa-dri imagemagick zbar-tools tesseract-ocr-eng tesseract-ocr fonts-dejavu-core >/dev/null
@@ -103,7 +115,7 @@ jobs:
             export DISPLAY=:99
             mkdir -p /tmp/dolphin/Config
             printf "[Analytics]\nPermissionAsked = True\nEnabled = False\n[DSP]\nBackend = No Audio Output\n[Core]\nGFXBackend = OGL\n" >/tmp/dolphin/Config/Dolphin.ini
-            /usr/games/dolphin-emu -u /tmp/dolphin -b -e /demo.dol >/tmp/emulator.log 2>&1 &
+            /usr/games/dolphin-emu -u /tmp/dolphin -b -e /src/SD/apps/marea-pan/boot.dol >/tmp/emulator.log 2>&1 &
             pid=$!
             sleep 18
             kill -0 "$pid" || { tail /tmp/emulator.log; exit 1; }
@@ -128,10 +140,25 @@ jobs:
             tesseract /tmp/text.png /tmp/ocr --psm 6 2>/dev/null
             grep -Eiq "MAREA PAN|Estrellas|Bluetooth experimental|Mando web|RESET para salir|Ajustes.*Bluetooth" /tmp/ocr.txt || { tail /tmp/emulator.log; head -c 450 /tmp/ocr.txt | tr 0-9 X; exit 1; }
             echo "Marea text detected in Dolphin. No PAN or SD test."
+            if [ "$MAREA_MENU" = 1 ]; then
+              kill "$pid"
+              wait "$pid" || true
+              mkdir -p /tmp/gx/Config
+              cp /tmp/dolphin/Config/Dolphin.ini /tmp/gx/Config/
+              /usr/games/dolphin-emu -u /tmp/gx -b -e /src/gx-test/inputs.dol >/tmp/gx.log 2>&1 &
+              pid=$!
+              sleep 15
+              kill -0 "$pid" || { tail /tmp/gx.log; exit 1; }
+              import -window root /tmp/test.png
+              convert /tmp/test.png -colorspace Gray -negate -resize 200% /tmp/gx.png
+              tesseract /tmp/gx.png /tmp/result --psm 6 2>/dev/null
+              grep -Eiq "GX +TEST +PASS" /tmp/result.txt || { head -c 250 /tmp/result.txt; exit 1; }
+              echo "Dolphin: GX r1283 UpdatePads, GuiTrigger and list controls received local WPAD reports"
+            fi
           '
       - uses: actions/upload-artifact@v6
         with:
-          name: ${{ env.MAREA_WPAD == '1' && 'Marea-WPAD-11-alpha1' || 'Marea-PAN-10-stable' }}
+          name: ${{ env.MAREA_MENU == '1' && 'Marea-Menu-11-alpha2' || env.MAREA_WPAD == '1' && 'Marea-WPAD-11-alpha1' || 'Marea-PAN-10-stable' }}
           path: |
             dist/${{ env.MAREA_PACKAGE }}
             pan/SD/apps/marea-pan/boot.dol

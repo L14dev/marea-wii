@@ -10,6 +10,12 @@
 #include "version.h"
 #include "launcher.h"
 #include "session_qr.h"
+#ifdef MAREA_MENU
+#include "menu/menu.h"
+#include <fat.h>
+extern void invalidate_menu(void);
+int menu_mounted;
+#endif
 #ifdef MAREA_WPAD
 #include "wpad/local.h"
 extern int test_local_requests(void);
@@ -140,6 +146,16 @@ int main(void){
  printf("  Iniciando Bluetooth...  RESET para salir.\n");
  fflush(stdout);
  launcher_init();
+#ifdef MAREA_MENU
+ printf("  Catalogo GX: leyendo SD y USB...\n");fflush(stdout);
+ menu_mounted=fatInitDefault();
+ if(menu_mounted){
+  catalog_scan(&catalog,"sd:",GX_SD);
+  catalog_scan(&catalog,"usb:",GX_USB);
+  catalog_sort(&catalog);
+ }
+ int menu_visible=0;
+#endif
  start_pan();
  SessionQR qr;
  int showing=0,qr_protocol=-1,qr_ready=0;
@@ -152,11 +168,29 @@ int main(void){
   else local_alive(now);
 #endif
   if(nav.state==LEAVING && now-nav.started>=350)break;
-  if(nav.state!=PLAY && (now-nav.last>750 || stage==5 || fault))nav_cancel(&nav);
+  if(nav.state!=PLAY && (now-nav.last>750 || stage==5 || fault)){
+#ifdef MAREA_MENU
+   menu_reset();
+#else
+   nav_cancel(&nav);
+#endif
+  }
   if(now-last<(stage==4?33u:150u))continue;
   last=now;
   extern int controller_absent(void);
   int absent=controller_absent();
+#ifdef MAREA_MENU
+  if(!fault && stage==4 && menu.armed && mode->fbWidth>=480 && mode->xfbHeight>=400){
+   if(!menu_visible)invalidate_menu();
+   draw_game(fb,mode->fbWidth,mode->xfbHeight);
+   menu_visible=1;continue;
+  }
+  if(menu_visible){
+   printf("\x1b[2J\x1b[2;2HMAREA PAN " MAREA_VERSION "   /   WPAD TEST PASS\n");
+   menu_visible=0;showing=0;
+  }
+  if(stage==4 && !menu.armed)absent=1;
+#endif
   int waiting=!fault && (stage!=4 || absent) && mode->xfbHeight>=QR_SIDE+200 && mode->fbWidth>=QR_SIDE;
   int repaint=showing!=waiting;
   if(showing!=waiting){
@@ -184,7 +218,10 @@ int main(void){
   else if(waiting){
    if(qr_protocol!=secure){repaint=1;qr_protocol=secure;qr_ready=session_qr(&qr,route,secure);}
    printf("  %s\n",qr_ready?"Conecta Bluetooth y escanea el QR. No compartas la pantalla.":"Escribe la URL completa en Safari.");
-  }else if(stage)draw_game(fb,mode->fbWidth,mode->xfbHeight);
+  }
+#ifndef MAREA_MENU
+  else if(stage)draw_game(fb,mode->fbWidth,mode->xfbHeight);
+#endif
   fflush(stdout);
   if(waiting && qr_ready && repaint)paint_qr(&qr,fb,mode->fbWidth,mode->xfbHeight);
  }
